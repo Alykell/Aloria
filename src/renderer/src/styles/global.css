@@ -1283,6 +1283,11 @@ kbd { display: inline-block; padding: 2px 7px; border-radius: 6px; background: v
 .quick-item__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .quick-item__text strong, .quick-item__text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-item__badge { margin-left: 8px; color: var(--success); font-weight: 700; }
+.toggle-with-tip { display: flex; align-items: center; gap: 8px; }
+.info-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--warning); font-weight: 700; cursor: help; outline: none; }
+.info-tip:hover, .info-tip:focus-visible { background: var(--foam); }
+.info-tip__bubble { position: absolute; right: -8px; bottom: calc(100% + 8px); width: 300px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); opacity: 0; visibility: hidden; transition: opacity 0.12s; pointer-events: none; z-index: 20; }
+.info-tip:hover .info-tip__bubble, .info-tip:focus-visible .info-tip__bubble { opacity: 1; visibility: visible; }
 .quick-item__gear { padding: 6px 8px; border-radius: 8px; font-size: 16px; }
 .quick-item__gear:hover { background: var(--foam); }
 .quick-item__go { color: var(--sea); font-size: 14px; padding: 0 4px; }

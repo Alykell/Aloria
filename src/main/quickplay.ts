@@ -79,11 +79,23 @@ async function writeServers(file: string, root: Compound, list: NbtValue[]): Pro
 export async function listServers(profileId: string): Promise<SavedServer[]> {
   const { list } = await readServers(serversFile(profileId))
   const saved = readStore()
+  const preload = readPreload()
   return list.flatMap((entry, index) => {
     if (entry.type !== 10) return []
     const address = str(entry.value, 'ip') ?? ''
     const icon = str(entry.value, 'icon')
-    return [{ index, name: str(entry.value, 'name') || address, address, icon: icon ? `data:image/png;base64,${icon}` : null, autoLogin: !!saved[addressKey(address)] }]
+    const key = addressKey(address)
+    return [
+      {
+        index,
+        name: str(entry.value, 'name') || address,
+        address,
+        icon: icon ? `data:image/png;base64,${icon}` : null,
+        autoLogin: !!saved[key],
+        preloadPacks: preload.preload.includes(key),
+        keepEverywhere: preload.everywhere.includes(key)
+      }
+    ]
   })
 }
 
@@ -116,6 +128,14 @@ export async function saveServer(profileId: string, index: number | null, previo
     else throw new Error(tm('quick.passwordMissing'))
   }
   await writeStore(store)
+
+  // Préchargement des packs : suit l'adresse aussi
+  const preload = readPreload()
+  const others = (list: string[]) => list.filter((k) => k !== oldKey && k !== key)
+  const next = { preload: others(preload.preload), everywhere: others(preload.everywhere) }
+  if (edit.preloadPacks) next.preload.push(key)
+  if (edit.preloadPacks && edit.keepEverywhere) next.everywhere.push(key)
+  await writePreload(next)
 }
 
 export async function deleteServer(profileId: string, index: number, previous: string): Promise<void> {
@@ -125,6 +145,51 @@ export async function deleteServer(profileId: string, index: number, previous: s
   if (entry?.type !== 10 || str(entry.value, 'ip') !== previous) throw new Error(tm('quick.serverChanged'))
   list.splice(index, 1)
   await writeServers(file, root, list)
+}
+
+// --- Packs des serveurs préchargés ---
+
+/*
+ * « Précharger le pack du serveur » : adresses (addressKey) dans shared/preload-packs.json, communes à tous les profils.
+ * `everywhere` : packs gardés aussi sur les autres serveurs et en solo. Au lancement, ALORIA_PRELOAD_PACKS,
+ * ALORIA_PRELOAD_EVERYWHERE et ALORIA_PRELOAD_TARGET les passent à Aloria HUD (KeptServerPacks), qui charge les packs
+ * retenus au démarrage du jeu et évite les rechargements quand le serveur les redemande.
+ */
+const preloadFile = join(sharedDir, 'preload-packs.json')
+
+interface PreloadStore {
+  preload: string[]
+  everywhere: string[]
+}
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [])
+
+function readPreload(): PreloadStore {
+  try {
+    const raw = existsSync(preloadFile) ? (JSON.parse(readFileSync(preloadFile, 'utf8')) as unknown) : null
+    // Premier essai (2026-11-30) : simple liste
+    if (Array.isArray(raw)) return { preload: strings(raw), everywhere: [] }
+    const obj = (raw ?? {}) as Record<string, unknown>
+    return { preload: strings(obj.preload), everywhere: strings(obj.everywhere) }
+  } catch {
+    return { preload: [], everywhere: [] }
+  }
+}
+
+async function writePreload(store: PreloadStore): Promise<void> {
+  await mkdir(sharedDir, { recursive: true })
+  await writeFile(preloadFile, JSON.stringify(store, null, 2))
+}
+
+/** Pour Aloria HUD : serveurs cochés, et celui rejoint dès le lancement (ses packs passent avant ceux du dernier joué) */
+export function preloadPacksEnv(target?: { host: string; port: number }): Record<string, string> {
+  const { preload, everywhere } = readPreload()
+  if (!preload.length) return {}
+  return {
+    ALORIA_PRELOAD_PACKS: JSON.stringify(preload),
+    ALORIA_PRELOAD_EVERYWHERE: JSON.stringify(everywhere.filter((k) => preload.includes(k))),
+    ALORIA_PRELOAD_TARGET: target ? addressKey(`${target.host}:${target.port}`) : ''
+  }
 }
 
 // --- Mots de passe ---

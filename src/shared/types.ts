@@ -305,6 +305,10 @@ export interface SavedServer {
   icon: string | null
   /** Connexion automatique (/login) activée, avec un mot de passe enregistré */
   autoLogin: boolean
+  /** Packs du serveur chargés dès le lancement du jeu et gardés (Aloria HUD) */
+  preloadPacks: boolean
+  /** … et gardés aussi sur les autres serveurs et en solo */
+  keepEverywhere: boolean
 }
 
 /** Modification d'un serveur : `password` vide = garder celui enregistré */
@@ -313,6 +317,8 @@ export interface ServerEdit {
   address: string
   autoLogin: boolean
   password: string
+  preloadPacks: boolean
+  keepEverywhere: boolean
 }
 
 export interface GameStatus {

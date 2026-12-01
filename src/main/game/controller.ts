@@ -18,7 +18,7 @@ import { installNeoForge } from './neoforge'
 import type { InstallerStep } from './processors'
 import { installVersion } from './install'
 import { launchGame } from './launch'
-import { autoLoginEnv } from '../quickplay'
+import { autoLoginEnv, preloadPacksEnv } from '../quickplay'
 import { supportsQuickPlay } from '../../shared/loaders'
 import { getManifest, loadVersion, resolveVersionId } from './versions'
 import { applyShared, collectShared } from '../shared/sync'
@@ -228,7 +228,13 @@ export async function play(sender: WebContents, profileId: string, join?: JoinTa
       extraJvmArgs: [...(await hudJvmArgs(profile)), ...(app.isPackaged ? [] : splitArgs(process.env.ALORIA_EXTRA_JVM_ARGS))],
       // Connexion automatique (/login) : mots de passe pour Aloria HUD, jamais écrits sur le disque
       // (en développement, ALORIA_TEST_AUTOLOGIN remplace la liste enregistrée : test du serveur local)
-      env: hudEnabled(profile) ? { ALORIA_AUTOLOGIN: (!app.isPackaged && process.env.ALORIA_TEST_AUTOLOGIN) || autoLoginEnv() || '' } : {},
+      // Packs des serveurs préchargés (case « Précharger le pack du serveur ») : voir preloadPacksEnv
+      env: hudEnabled(profile)
+        ? {
+            ALORIA_AUTOLOGIN: (!app.isPackaged && process.env.ALORIA_TEST_AUTOLOGIN) || autoLoginEnv() || '',
+            ...preloadPacksEnv(join && 'host' in join ? join : undefined)
+          }
+        : {},
       extraGameArgs: [
         ...(join ? joinArgs(gameVersion, join) : []),
         ...(app.isPackaged ? [] : splitArgs(process.env.ALORIA_EXTRA_GAME_ARGS))

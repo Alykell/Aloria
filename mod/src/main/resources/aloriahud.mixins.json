@@ -18,7 +18,9 @@
 		"LowFireMixin",
 		"MouseHandlerMixin",
 		"PumpkinMixin",
+		"ConnectTargetMixin",
 		"ScoreboardMixin",
+		"ServerPacksMixin",
 		"AloriaAddressMixin",
 		"TotemMixin"
 	],

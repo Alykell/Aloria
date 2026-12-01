@@ -136,6 +136,7 @@ function ServersDialog({ profile, onClose, onPick }: { profile: Profile; onClose
                 <small className="muted">
                   {s.address}
                   {s.autoLogin && <span className="quick-item__badge">{t('quick.autoLoginBadge')}</span>}
+                  {s.preloadPacks && <span className="quick-item__badge">{t('quick.preloadPacksBadge')}</span>}
                 </small>
               </span>
               <button
@@ -182,6 +183,8 @@ function ServerSettings({ profile, server, onClose, onSaved }: { profile: Profil
   const [address, setAddress] = useState(server?.address ?? '')
   const [autoLogin, setAutoLogin] = useState(server?.autoLogin ?? false)
   const [password, setPassword] = useState('')
+  const [preloadPacks, setPreloadPacks] = useState(server?.preloadPacks ?? false)
+  const [keepEverywhere, setKeepEverywhere] = useState(server?.keepEverywhere ?? false)
   const [shown, setShown] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -196,7 +199,7 @@ function ServerSettings({ profile, server, onClose, onSaved }: { profile: Profil
   }
 
   const save = () =>
-    run(() => window.aloria.quick.saveServer(profile.id, server?.index ?? null, server?.address ?? null, { name, address, autoLogin, password }))
+    run(() => window.aloria.quick.saveServer(profile.id, server?.index ?? null, server?.address ?? null, { name, address, autoLogin, password, preloadPacks, keepEverywhere }))
 
   const remove = async () => {
     if (!server || !(await askConfirm(t('quick.deleteConfirm', { name: server.name }), { confirmLabel: t('common.delete') }))) return
@@ -242,6 +245,23 @@ function ServerSettings({ profile, server, onClose, onSaved }: { profile: Profil
             <small className="muted">{t('quick.passwordSafe')}</small>
             <small className="muted">{t('quick.autoLoginNeedsHud')}</small>
           </>
+        )}
+
+        <label className="toggle-line">
+          <input type="checkbox" checked={preloadPacks} onChange={(e) => setPreloadPacks(e.target.checked)} />
+          <span>{t('quick.preloadPacks')}</span>
+        </label>
+        <small className="muted">{t('quick.preloadPacksHint')}</small>
+        {preloadPacks && (
+          <div className="toggle-with-tip">
+            <label className="toggle-line">
+              <input type="checkbox" checked={keepEverywhere} onChange={(e) => setKeepEverywhere(e.target.checked)} />
+              <span>{t('quick.keepEverywhere')}</span>
+            </label>
+            <span className="info-tip" tabIndex={0} aria-label={t('quick.keepEverywhereTip')}>
+              ⓘ<span className="info-tip__bubble">{t('quick.keepEverywhereTip')}</span>
+            </span>
+          </div>
         )}
 
         {error && <p className="danger-text">{error}</p>}

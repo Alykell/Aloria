@@ -52,6 +52,7 @@ public class AloriaHud implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		config = HudConfig.load(MODULES);
+		KeptServerPacks.preload();
 
 		//#if MC >= 12106
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), HudRenderer::extract);

@@ -152,6 +152,13 @@ export const en: Record<keyof typeof fr, string> = {
   'quick.show': 'Show',
   'quick.hide': 'Hide',
   'quick.autoLoginBadge': '🔒 Auto login',
+  'quick.preloadPacks': 'Preload the server pack',
+  'quick.preloadPacksHint':
+    'The server pack (ItemsAdder…) loads while the game starts and stays loaded: no more waiting when you join, switch modes or reconnect. The game takes longer to start. With Aloria HUD, from 1.20.4.',
+  'quick.preloadPacksBadge': '📦 Pack preloaded',
+  'quick.keepEverywhere': 'Also keep it on other servers and in singleplayer',
+  'quick.keepEverywhereTip':
+    'No more waiting when you switch servers, but the pack stays visible elsewhere: blocks this server repurposes (note blocks, mushrooms…) take its look there, and some menus, icons or sounds may change. If the other server has its own pack, it loads on top (that load is still needed) and the two can mix.',
   'quick.shared': 'List shared by your profiles',
   'quick.deleteConfirm': 'Remove "{name}" from the list?',
   'quick.addressMissing': 'Enter the server address.',

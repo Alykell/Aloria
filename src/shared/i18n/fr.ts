@@ -150,6 +150,13 @@ export const fr = {
   'quick.show': 'Afficher',
   'quick.hide': 'Masquer',
   'quick.autoLoginBadge': '🔒 Connexion auto',
+  'quick.preloadPacks': 'Précharger le pack du serveur',
+  'quick.preloadPacksHint':
+    'Le pack du serveur (ItemsAdder…) se charge pendant le lancement du jeu et reste chargé : plus d’attente en arrivant, en changeant de mode ni en te reconnectant. Le jeu met plus longtemps à démarrer. Avec Aloria HUD, à partir de la 1.20.4.',
+  'quick.preloadPacksBadge': '📦 Pack préchargé',
+  'quick.keepEverywhere': 'Le garder aussi sur les autres serveurs et en solo',
+  'quick.keepEverywhereTip':
+    'Plus d’attente en changeant de serveur, mais le pack reste visible ailleurs : les blocs que ce serveur détourne (blocs musicaux, champignons…) y prennent son apparence, et certains menus, icônes ou sons peuvent changer. Si l’autre serveur a son propre pack, il se charge par-dessus (ce chargement reste nécessaire) et les deux peuvent se mélanger.',
   'quick.shared': 'Liste commune à tes profils',
   'quick.deleteConfirm': 'Supprimer « {name} » de la liste ?',
   'quick.addressMissing': "Indique l'adresse du serveur.",
