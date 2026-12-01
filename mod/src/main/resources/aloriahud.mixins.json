@@ -8,6 +8,7 @@
 		"ChatMoveMixin",
 		"CreeperAccessor",
 		"FogMixin",
+		"FontManagerMixin",
 		"FontSetMixin",
 		"GameModeAccessor",
 		"GameRendererAccessor",
@@ -23,7 +24,8 @@
 		"ScoreboardMixin",
 		"ServerPacksMixin",
 		"AloriaAddressMixin",
-		"TotemMixin"
+		"TotemMixin",
+		"ZipPackListMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
