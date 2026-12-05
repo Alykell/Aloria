@@ -100,6 +100,28 @@ public final class G {
 		GlStateManager.color(1, 1, 1, 1);
 	}
 
+	/**
+	 * Créature en 3D dans le cadre (x, y, w, h), comme le joueur dans l'inventaire.
+	 * À dessiner en dernier : le rendu d'entité de la 1.8.9 dérange ce qui est dessiné après lui.
+	 */
+	public void entity(net.minecraft.entity.LivingEntity e, int x, int y, int w, int h) {
+		// Un peu plus large que la boîte de collision : queues, têtes et pattes en débordent
+		// Cadre calculé sur la taille d'un adulte : un bébé paraît plus petit, comme dans le monde
+		float age = e.isBaby() ? 0.5f : 1f;
+		float size = Math.min(w / (Math.max(0.1f, e.width / age) * 1.4f), h / (Math.max(0.1f, e.height / age) * 1.1f));
+		int feet = Math.round(y + h / 2f + e.height * size / 2f);
+		GlStateManager.color(1, 1, 1, 1);
+		// Profondeur vidée : sinon le monde ou d'autres éléments du HUD cachent des morceaux du modèle
+		GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableDepthTest();
+		net.minecraft.client.gui.screen.ingame.SurvivalInventoryScreen.renderEntity(x + w / 2, feet, Math.max(1, Math.round(size)), 200, 0, e);
+		GlStateManager.activeTexture(com.mojang.blaze3d.platform.GLX.textureUnit);
+		GlStateManager.enableBlend();
+		GlStateManager.disableLighting();
+		GlStateManager.enableTexture();
+		GlStateManager.color(1, 1, 1, 1);
+	}
+
 	/** Morceau de texture 256 × 256 (ex. icônes d'effets de l'inventaire) */
 	public void texture(Identifier texture, int x, int y, int u, int v, int w, int h, float alpha) {
 		mc.getTextureManager().bindTexture(texture);

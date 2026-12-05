@@ -54,9 +54,20 @@ public final class ArmorModule extends HudModule {
 		return list;
 	}
 
-	private static String label(ItemStack stack) {
+	/** Durabilité restante, ou nombre (pour l'objet en main, tout l'inventaire si l'option est cochée) */
+	private static String label(MinecraftClient mc, ItemStack stack, ModuleSettings s) {
 		if (stack.isDamageable()) return String.valueOf(stack.getMaxDamage() - stack.getDamage());
-		return stack.count > 1 ? String.valueOf(stack.count) : "";
+		int count = s.inventoryCount && mc.player != null && stack == mc.player.getMainHandStack() ? inventoryCount(mc, stack) : stack.count;
+		return count > 1 ? String.valueOf(count) : "";
+	}
+
+	/** Objets identiques (même variante et mêmes données) dans tout l'inventaire */
+	private static int inventoryCount(MinecraftClient mc, ItemStack held) {
+		int total = 0;
+		for (ItemStack other : mc.player.inventory.main) {
+			if (held.equalsIgnoreNbt(other) && ItemStack.equalsIgnoreDamage(held, other)) total += other.count;
+		}
+		return Math.max(total, held.count);
 	}
 
 	/** Vert → jaune → rouge selon l'usure */
@@ -71,7 +82,7 @@ public final class ArmorModule extends HudModule {
 	@Override
 	public int width(MinecraftClient mc, G g, ModuleSettings s, boolean preview) {
 		int text = 0;
-		for (ItemStack stack : stacks(mc, preview)) text = Math.max(text, g.textWidth(label(stack)));
+		for (ItemStack stack : stacks(mc, preview)) text = Math.max(text, g.textWidth(label(mc, stack, s)));
 		return PAD * 2 + 16 + (text > 0 ? text + 5 : 0);
 	}
 
@@ -86,7 +97,7 @@ public final class ArmorModule extends HudModule {
 		int y = PAD;
 		for (ItemStack stack : stacks(mc, preview)) {
 			g.item(stack, PAD, y);
-			String label = label(stack);
+			String label = label(mc, stack, s);
 			if (!label.isEmpty()) g.text(label, PAD + 21, y + 4, durabilityColor(stack, Draw.textColor(s)), s.shadow);
 			y += ROW;
 		}

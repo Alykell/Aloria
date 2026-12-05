@@ -25,6 +25,16 @@ public class ModuleSettings {
 	public boolean hideInChat = false;
 	/** Module Coordonnées : ligne du biome */
 	public boolean showBiome = true;
+	/** Module Bloc visé : créature en 3D au lieu de son œuf */
+	public boolean entityModel = true;
+	/** Module Bloc visé : temps avant de pouvoir se reproduire (animaux adultes) */
+	public boolean breedInfo = false;
+	/** Module Bloc visé : temps avant qu'un bébé grandisse, croissance bloquée par un pissenlit doré */
+	public boolean growthInfo = false;
+	/** Module Heure du jeu : heure en ticks au lieu de HH:MM */
+	public boolean clockTicks = false;
+	/** Module Armure : nombre de l'objet en main dans tout l'inventaire */
+	public boolean inventoryCount = true;
 
 	/**
 	 * Côté d'où le module s'agrandit : « auto » (selon sa place à l'écran) ou un des neuf points

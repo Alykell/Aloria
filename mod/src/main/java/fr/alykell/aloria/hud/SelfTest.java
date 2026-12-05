@@ -540,6 +540,30 @@ public final class SelfTest {
 			return check("l'étiquette du creeper reste affichée quand il hésite (" + hiddenNew + " ticks cachée)", hiddenNew == 0);
 		});
 		add("retirer le creeper", 1, () -> removeExplosives(mc, false));
+		// Bloc visé sur des animaux : modèle 3D, reproduction (vache qui vient de se reproduire), croissance (veau) ; heure du jeu
+		add("vache et veau devant", 2, () -> {
+			settings("look").breedInfo = true;
+			settings("look").growthInfo = true;
+			settings("gameclock").enabled = true;
+			spawnAnimal(mc, 1200);
+			return true;
+		});
+		add("viser la vache", 6, () -> aimAtAnimal(mc, false));
+		add("capture vache", 3, () -> screenshot(mc, "13-vache-reproduction"));
+		add("veau devant", 1, () -> {
+			fr.alykell.aloria.hud.module.LookModule.testTarget = null;
+			removeAnimals(mc);
+			spawnAnimal(mc, -6000);
+			return true;
+		});
+		add("viser le veau", 6, () -> aimAtAnimal(mc, true));
+		add("capture veau", 3, () -> {
+			screenshot(mc, "14-veau-croissance");
+			fr.alykell.aloria.hud.module.LookModule.testTarget = null;
+			removeAnimals(mc);
+			mc.player.setXRot(35f);
+			return true;
+		});
 		add("cible du Reach", 2, () -> {
 			// Zombie immobile à 3 blocs devant le joueur (centre), au même niveau
 			var server = mc.getSingleplayerServer();
@@ -614,6 +638,49 @@ public final class SelfTest {
 	}
 
 	/** Lance une commande avec les droits du serveur (même syntaxe en 26.2 et 26.3) */
+	/** Vache immobile à 3 blocs devant le joueur, d'âge donné (négatif = veau, positif = attente avant reproduction) */
+	private static void spawnAnimal(Minecraft mc, int age) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		var uuid = mc.player.getUUID();
+		server.execute(() -> {
+			var player = server.getPlayerList().getPlayer(uuid);
+			if (player == null) return;
+			var level = player.level();
+			var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			if (cow == null) return;
+			var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot());
+			var pos = player.position().add(look.scale(2.5));
+			// Posée sur le sol (le terrain peut monter devant le joueur)
+			int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(pos.x), (int) Math.floor(pos.z));
+			cow.setPos(pos.x, ground, pos.z);
+			cow.setYRot(player.getYRot() + 150);
+			cow.setNoAi(true);
+			cow.setSilent(true);
+			cow.setAge(age);
+			level.addFreshEntity(cow);
+		});
+	}
+
+	/** Donne la vache du test au module Bloc visé ; faux tant qu'elle n'est pas arrivée côté client */
+	private static boolean aimAtAnimal(Minecraft mc, boolean baby) {
+		lastMissing = "vache du test";
+		for (var e : mc.level.entitiesForRendering()) {
+			if (e instanceof net.minecraft.world.entity.animal.Animal a && a.isNoAi() && a.isBaby() == baby) {
+				fr.alykell.aloria.hud.module.LookModule.testTarget = e;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void removeAnimals(Minecraft mc) {
+		var server = mc.getSingleplayerServer();
+		if (server == null) return;
+		server.execute(() -> server.getAllLevels().forEach(level ->
+			level.getEntities(net.minecraft.world.entity.EntityTypes.COW, c -> c.isNoAi()).forEach(c -> c.discard())));
+	}
+
 	private static void command(Minecraft mc, String command) {
 		var server = mc.getSingleplayerServer();
 		if (server != null) server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));

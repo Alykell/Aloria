@@ -30,6 +30,7 @@ public final class Modules {
 			new Speed(),
 			new Reach(),
 			new Clock(),
+			new GameClockModule(),
 			new KeystrokesModule(),
 			new ArmorModule(),
 			new EffectsModule(),

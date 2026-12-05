@@ -53,13 +53,41 @@ public class HudMenuScreen extends AloriaScreen {
 	private int gridContent;
 	private int gridView;
 
-	private boolean hasBiomeOption() {
-		return editing != null && "coords".equals(editing.id());
+	/** Interrupteur propre à un module (biome des coordonnées, infos du bloc visé…) */
+	private static final class ModuleOption {
+		final String key;
+		final java.util.function.Predicate<ModuleSettings> get;
+		final java.util.function.Consumer<ModuleSettings> toggle;
+
+		ModuleOption(String key, java.util.function.Predicate<ModuleSettings> get, java.util.function.Consumer<ModuleSettings> toggle) {
+			this.key = key;
+			this.get = get;
+			this.toggle = toggle;
+		}
+	}
+
+	private static List<ModuleOption> moduleOptions(HudModule module) {
+		if (module == null) return java.util.Collections.emptyList();
+		switch (module.id()) {
+			case "coords":
+				return java.util.Collections.singletonList(new ModuleOption("showBiome", s -> s.showBiome, s -> s.showBiome = !s.showBiome));
+			case "look":
+				return java.util.Arrays.asList(
+					new ModuleOption("entityModel", s -> s.entityModel, s -> s.entityModel = !s.entityModel),
+					new ModuleOption("breedInfo", s -> s.breedInfo, s -> s.breedInfo = !s.breedInfo),
+					new ModuleOption("growthInfo", s -> s.growthInfo, s -> s.growthInfo = !s.growthInfo));
+			case "gameclock":
+				return java.util.Collections.singletonList(new ModuleOption("clockTicks", s -> s.clockTicks, s -> s.clockTicks = !s.clockTicks));
+			case "armor":
+				return java.util.Collections.singletonList(new ModuleOption("inventoryCount", s -> s.inventoryCount, s -> s.inventoryCount = !s.inventoryCount));
+			default:
+				return java.util.Collections.emptyList();
+		}
 	}
 
 	/** Lignes de réglages du module ouvert (pour le défilement) */
 	private int optionRows() {
-		return OPTION_ROWS + (hasBiomeOption() ? 1 : 0);
+		return OPTION_ROWS + moduleOptions(editing).size();
 	}
 	private int scroll;
 	private int optionsScroll;
@@ -808,10 +836,10 @@ public class HudMenuScreen extends AloriaScreen {
 		toggle("hideInChat", g, ox + ow - 24, oy, s.hideInChat, () -> s.hideInChat = !s.hideInChat);
 		oy += ROW_H;
 
-		// Option propre au module Coordonnées
-		if (hasBiomeOption()) {
-			label(g, Tr.tr("edit.showBiome"), ox, oy);
-			toggle("showBiome", g, ox + ow - 24, oy, s.showBiome, () -> s.showBiome = !s.showBiome);
+		// Options propres au module
+		for (ModuleOption option : moduleOptions(module)) {
+			label(g, Tr.tr("edit." + option.key), ox, oy);
+			toggle(option.key, g, ox + ow - 24, oy, option.get.test(s), () -> option.toggle.accept(s));
 			oy += ROW_H;
 		}
 

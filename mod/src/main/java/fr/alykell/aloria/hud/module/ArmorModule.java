@@ -60,10 +60,28 @@ public final class ArmorModule extends HudModule {
 		return list;
 	}
 
-	private static String label(ItemStack stack) {
+	/** Durabilité restante, ou nombre (pour l'objet en main, tout l'inventaire si l'option est cochée) */
+	private static String label(Minecraft mc, Slot slot, ModuleSettings s) {
+		ItemStack stack = slot.stack();
 		if (stack.isEmpty()) return "";
 		if (stack.isDamageableItem()) return String.valueOf(stack.getMaxDamage() - stack.getDamageValue());
-		return stack.getCount() > 1 ? String.valueOf(stack.getCount()) : "";
+		int count = slot.emptySprite() == null && s.inventoryCount && mc.player != null ? inventoryCount(mc, stack) : stack.getCount();
+		return count > 1 ? String.valueOf(count) : "";
+	}
+
+	/** Objets identiques (mêmes composants : une potion de soin ne compte pas les autres) dans tout l'inventaire */
+	private static int inventoryCount(Minecraft mc, ItemStack held) {
+		var inventory = mc.player.getInventory();
+		int total = 0;
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack other = inventory.getItem(i);
+			//#if MC >= 12005
+			if (ItemStack.isSameItemSameComponents(other, held)) total += other.getCount();
+			//#else
+			//$$ if (ItemStack.isSameItemSameTags(other, held)) total += other.getCount();
+			//#endif
+		}
+		return Math.max(total, held.getCount());
 	}
 
 	/** Vert → jaune → rouge selon l'usure */
@@ -78,7 +96,7 @@ public final class ArmorModule extends HudModule {
 	@Override
 	public int width(Minecraft mc, ModuleSettings s, boolean preview) {
 		int text = 0;
-		for (Slot slot : slots(mc)) text = Math.max(text, Fonts.width(mc, s.font, label(slot.stack())));
+		for (Slot slot : slots(mc)) text = Math.max(text, Fonts.width(mc, s.font, label(mc, slot, s)));
 		return PAD * 2 + 16 + (text > 0 ? text + 5 : 0);
 	}
 
@@ -105,7 +123,7 @@ public final class ArmorModule extends HudModule {
 				//#endif
 			} else {
 				g.item(slot.stack(), PAD, y);
-				String label = label(slot.stack());
+				String label = label(mc, slot, s);
 				if (!label.isEmpty()) Fonts.draw(g, mc, s.font, label, PAD + 21, y + 4, durabilityColor(slot.stack(), Draw.textColor(s)), s.shadow);
 			}
 			y += ROW;

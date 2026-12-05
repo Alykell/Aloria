@@ -106,6 +106,35 @@ public final class SelfTest {
 		});
 	}
 
+	/** Vache immobile à 3 blocs devant le joueur, d'âge donné (négatif = veau, positif = attente avant reproduction) */
+	private static void spawnCow(MinecraftClient mc, final int age) {
+		server(mc, (world, player) -> {
+			double yaw = Math.toRadians(player.yaw);
+			net.minecraft.entity.passive.CowEntity cow = new net.minecraft.entity.passive.CowEntity(world);
+			cow.updatePositionAndAngles(player.x - Math.sin(yaw) * 3, player.y, player.z + Math.cos(yaw) * 3, player.yaw + 150, 0);
+			cow.setAiDisabled(true);
+			cow.setAge(age);
+			world.spawnEntity(cow);
+		});
+	}
+
+	private static void removeCows(MinecraftClient mc) {
+		server(mc, (world, player) -> {
+			for (Entity e : world.loadedEntities) if (e instanceof net.minecraft.entity.passive.CowEntity) e.remove();
+		});
+	}
+
+	/** Donne la vache du test au module Bloc visé (le relief peut la cacher au viseur) ; faux tant qu'elle n'est pas arrivée */
+	private static boolean aimAtCow(MinecraftClient mc, boolean baby) {
+		for (Entity e : mc.world.loadedEntities) {
+			if (e instanceof net.minecraft.entity.passive.CowEntity && ((net.minecraft.entity.passive.CowEntity) e).isBaby() == baby) {
+				LookModule.testTarget = e;
+				return true;
+			}
+		}
+		return retries >= 20 && check("la vache du test est arrivée", false);
+	}
+
 	private interface ServerAction {
 		void run(ServerWorld world, PlayerEntity player);
 	}
@@ -329,6 +358,29 @@ public final class SelfTest {
 			String orange = new ItemStack(Item.fromBlock(Blocks.STAINED_TERRACOTTA), 1, 1).getCustomName();
 			check("le Bloc visé montre la variante (" + name + ")", orange.equals(name));
 			return screenshot(mc, "08-bloc-vise");
+		});
+		// Bloc visé sur des animaux : modèle 3D, reproduction (vache qui vient de se reproduire), croissance (veau)
+		add("vache devant", 1, () -> {
+			settings("look").breedInfo = true;
+			settings("look").growthInfo = true;
+			settings("gameclock").enabled = true;
+			spawnCow(mc, 1200);
+			return true;
+		});
+		add("viser la vache", 6, () -> aimAtCow(mc, false));
+		add("capture vache", 3, () -> screenshot(mc, "08b-vache-reproduction"));
+		add("veau devant", 1, () -> {
+			LookModule.testTarget = null;
+			removeCows(mc);
+			spawnCow(mc, -6000);
+			return true;
+		});
+		add("viser le veau", 6, () -> aimAtCow(mc, true));
+		add("capture veau", 3, () -> {
+			screenshot(mc, "08c-veau-croissance");
+			LookModule.testTarget = null;
+			removeCows(mc);
+			return true;
 		});
 		add("réglages du jeu (1.8.9)", 2, () -> {
 			// Écrits dans options.txt par le launcher depuis le jeu de réglages commun
