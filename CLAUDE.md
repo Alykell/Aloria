@@ -146,6 +146,9 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
   Déploiement : `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` (lignes 1 et 2 de `%USERPROFILE%\.aloria-cloudflare-token\token.txt`), `npx wrangler@4.40.0 deploy` dans `worker/`.
 - Connexion (`src/main/cosmetics.ts`) : certificat de joueur Mojang + message signé, vérifiés par le Worker (clés `worker/src/mojangKeys.ts`) ;
   Mojang refuse `hasJoined` depuis Cloudflare (403). Test : `ALORIA_TEST_COSMETICS=1` (compte actif, journal `[cosmetics-test]`, sans `ALORIA_USER_DATA`).
+- Statistiques privées (`/stats` du Worker, `worker/src/stats.ts` + `stats.html`, tables de `worker/stats.sql`) : pour Alykell seul, secret
+  `STATS_PASSWORD` (copie dans `%USERPROFILE%\.aloria-cloudflare-token\stats-password.txt`). Toute donnée gardée en plus, ou une durée
+  changée, se dit d'abord dans `site/confidentialite.html` et `site/en/privacy.html`. Téléchargements lus sur GitHub par le navigateur.
 - Textures : `node scripts/cosmetics-textures.mjs` (pixel art en code) → launcher, `mod/` et `mod-legacy/` (capes au format Mojang, élytres comprises ;
   chapeaux en « box UV » 64×32). Page : `CosmeticsPage.tsx` + `renderer/src/cosmetics.ts` (cubes des chapeaux, mêmes que le mod).
 - En jeu : `cosmetics/Cosmetics` (demande `/players?uuids=` au Worker, gardé 1 min ; ids inconnus ignorés), `HatLayer` (mod/) ou `HatFeature`

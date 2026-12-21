@@ -1,4 +1,4 @@
--- Base D1 « aloria-cosmetics » : npx wrangler d1 execute aloria-cosmetics --remote --file schema.sql
+-- Base D1 « aloria-cosmetics » : npx wrangler d1 execute aloria-cosmetics --remote --file schema.sql, puis stats.sql (statistiques)
 CREATE TABLE IF NOT EXISTS players (
   uuid TEXT PRIMARY KEY,
   name TEXT NOT NULL,

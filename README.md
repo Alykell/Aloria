@@ -39,9 +39,10 @@ Xbox Live and Mojang endpoints. Game files are downloaded from Mojang's official
 
 ## Confidentialité / Privacy
 
-Aloria ne collecte aucune donnée : voir la [politique de confidentialité](https://alykell.github.io/Aloria/confidentialite.html).
-*This program will not transfer any information to other networked systems unless specifically requested by the user
-or the person installing or operating it, except for the automatic update check (a download request to GitHub).*
+Le service d'Aloria garde le pseudo, l'UUID et le temps de jeu des joueurs connectés, pour les cosmétiques et des statistiques
+privées : voir la [politique de confidentialité](https://alykell.github.io/Aloria/confidentialite.html).
+*The Aloria service keeps signed-in players' name, UUID and play time, for cosmetics and private statistics: see the
+[privacy policy](https://alykell.github.io/Aloria/en/privacy.html).*
 
 ## Sécurité / Security
 

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Statistiques — Aloria</title>
+<link rel="icon" href="https://alykell.github.io/Aloria/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap">
+<style>
+/* Couleurs reprises de src/renderer/src/styles/global.css */
+:root {
+  --sea-deep: #0b5f86; --sea: #1a9bc7; --lagoon: #5cc8e0; --text: #0d3a4f; --text-soft: #41687a;
+  --card: rgba(255, 255, 255, .86); --surface: #fff; --line: rgba(26, 155, 199, .3); --hover: rgba(26, 155, 199, .1);
+  --side-top: rgba(11, 95, 134, .94); --side-bottom: rgba(26, 155, 199, .88); --veil: rgba(232, 246, 251, .55);
+  --success: #1f8a5b; --danger: #b3352e; --s1: #1789b3; --s2: #c46a1c; --empty: rgba(23, 137, 179, .1);
+  --beach: url(https://alykell.github.io/Aloria/img/beach-day.svg);
+  color-scheme: light;
+}
+:root[data-theme=night] {
+  --sea-deep: #8fdcf0; --text: #e3f2f8; --text-soft: #9dbdcc; --card: rgba(12, 31, 48, .88); --surface: #10263a;
+  --line: rgba(92, 200, 224, .26); --hover: rgba(255, 255, 255, .07); --side-top: rgba(4, 14, 26, .92); --side-bottom: rgba(10, 40, 62, .9);
+  --veil: rgba(4, 12, 22, .42); --success: #7be495; --danger: #ff8a80; --empty: rgba(143, 220, 240, .07);
+  --beach: url(https://alykell.github.io/Aloria/img/beach-night.svg);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: Nunito, system-ui, sans-serif; color: var(--text); background: var(--surface); min-height: 100vh; }
+.backdrop { position: fixed; inset: -24px; z-index: -1; background: var(--beach) center / cover; filter: blur(9px) saturate(1.1); }
+.backdrop::after { content: ''; position: absolute; inset: 0; background: var(--veil); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+h1, h2 { font-family: Quicksand, sans-serif; color: var(--sea-deep); }
+h1 { font-size: 30px; }
+h2 { font-size: 18px; }
+.soft { color: var(--text-soft); font-size: 14px; }
+.primary { padding: 12px 34px; border-radius: 999px; font-family: Quicksand, sans-serif; font-weight: 700; color: #fff; background: linear-gradient(135deg, #0f7ba3, #1789b3); }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.login form { width: min(380px, 100%); padding: 34px 28px; display: grid; gap: 14px; justify-items: center; text-align: center; background: var(--card); border-radius: 18px; }
+.login input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.error { color: var(--danger); font-weight: 700; font-size: 14px; }
+
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; flex: none; position: sticky; top: 0; height: 100vh; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; color: #fff; background: linear-gradient(180deg, var(--side-top), var(--side-bottom)); }
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; font: 700 22px Quicksand, sans-serif; }
+.sidebar button { padding: 11px 14px; border-radius: 10px; font-weight: 600; text-align: left; color: #fff; }
+.sidebar button:hover { background: rgba(255, 255, 255, .12); }
+.sidebar button[aria-current=page] { background: rgba(255, 255, 255, .22); }
+.sidebar .gap { flex: 1; }
+main { flex: 1; min-width: 0; padding: 36px 40px 60px; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.page { display: grid; gap: 18px; max-width: 1180px; }
+.card { min-width: 0; background: var(--card); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; align-content: start; }
+.two { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+.tile { gap: 2px; }
+.tile strong { font-size: 32px; font-weight: 800; line-height: 1.2; }
+
+.people { display: flex; flex-wrap: wrap; gap: 10px; }
+.person { display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px; background: var(--hover); font-weight: 700; }
+.head-img { display: inline-block; width: 28px; height: 28px; border-radius: 6px; background: var(--empty); image-rendering: pixelated; vertical-align: middle; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--success); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-top: 1px solid var(--line); white-space: nowrap; }
+thead th { border: 0; font-size: 13px; color: var(--text-soft); }
+tbody tr:hover { background: var(--hover); }
+.num { text-align: right; }
+td .head-img { margin-right: 10px; }
+details summary { cursor: pointer; color: var(--text-soft); font-size: 14px; }
+details table { margin-top: 8px; }
+
+.plot { position: relative; height: 180px; margin-left: 40px; display: flex; align-items: end; border-bottom: 1px solid var(--line); }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.grid span { position: absolute; right: 100%; margin-right: 8px; top: -9px; font-size: 12px; color: var(--text-soft); white-space: nowrap; }
+.slot { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: end; justify-content: center; }
+.slot i { width: min(24px, calc(100% - 2px)); background: var(--s1); border-radius: 4px 4px 0 0; }
+.slot:hover i, .slot:focus i { filter: brightness(1.2); }
+.ends { margin-left: 40px; display: flex; justify-content: space-between; font-size: 12px; color: var(--text-soft); margin-top: -8px; }
+
+.hbar { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
+.hbar div { display: flex; align-items: center; gap: 2px; }
+.hbar i { height: 16px; }
+.hbar i:last-of-type { border-radius: 0 4px 4px 0; }
+.hbar b { margin-left: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--text-soft); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.heat { display: grid; grid-template-columns: 36px repeat(24, minmax(14px, 1fr)); gap: 2px; font-size: 12px; color: var(--text-soft); min-width: 480px; }
+.heat > span { white-space: nowrap; }
+.heat .cell { height: 24px; border-radius: 4px; background: var(--empty); position: relative; overflow: hidden; }
+.heat .cell i { position: absolute; inset: 0; background: var(--s1); }
+.heat .cell:hover { outline: 2px solid var(--lagoon); }
+
+.tip { position: fixed; z-index: 9; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; pointer-events: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.tip strong { display: block; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .app { display: block; }
+  .sidebar { width: auto; height: auto; position: static; flex-direction: row; flex-wrap: wrap; padding: 12px; }
+  .logo { width: 100%; padding: 2px 8px 6px; }
+  .sidebar .gap { display: none; }
+  .sidebar button { padding: 8px 12px; }
+  main { padding: 22px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+
+<div class="login" id="login" hidden>
+  <form id="form">
+    <img src="https://alykell.github.io/Aloria/img/icon.svg" alt="" width="64" height="64">
+    <h1>Statistiques</h1>
+    <p class="soft">Page privée d’Aloria.</p>
+    <input id="password" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe" required>
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="primary">Entrer</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <nav class="sidebar" id="nav">
+    <div class="logo"><img src="https://alykell.github.io/Aloria/img/icon.svg" alt="" width="32" height="32">Aloria</div>
+    <button data-page="home">Vue d’ensemble</button>
+    <button data-page="players">Joueurs</button>
+    <button data-page="downloads">Téléchargements</button>
+    <button data-page="more">Cosmétiques et adresses</button>
+    <span class="gap"></span>
+    <button id="theme"></button>
+    <button id="logout">Se déconnecter</button>
+  </nav>
+  <main>
+    <div class="head"><h1 id="title"></h1><p class="soft" id="fresh" role="status"></p></div>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script nonce="__NONCE__">
+const $ = (id) => document.getElementById(id)
+/** Élément : les textes passent toujours par des nœuds de texte (les pseudos viennent des joueurs) */
+const el = (tag, attrs, ...children) => {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (k === 'style') Object.assign(e.style, v)
+    else if (v !== null && v !== undefined) e.setAttribute(k, v)
+  }
+  e.append(...children.flat().filter((c) => c !== null && c !== undefined))
+  return e
+}
+const nb = new Intl.NumberFormat('fr-FR')
+const plural = (n, one, many) => `${nb.format(n)} ${n > 1 ? many : one}`
+const time = (s) => (s < 60 ? '0 min' : s < 3600 ? `${Math.floor(s / 60)} min` : s < 36000 ? `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}` : `${nb.format(Math.round(s / 3600))} h`)
+const date = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+const dayName = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+const ago = (s) => (s < 3600 ? `il y a ${Math.max(1, Math.floor(s / 60))} min` : s < 86400 ? `il y a ${Math.floor(s / 3600)} h` : `il y a ${Math.floor(s / 86400)} j`)
+
+let stats = null
+let releases = null // null = en cours, false = échec
+let current = 'home'
+const titles = { home: 'Vue d’ensemble', players: 'Joueurs', downloads: 'Téléchargements', more: 'Cosmétiques et adresses' }
+
+// ------------------------------------------------ info-bulle
+function tip(target, value, label) {
+  const show = (x, y) => {
+    $('tip').replaceChildren(el('strong', null, value), label)
+    $('tip').hidden = false
+    const r = $('tip').getBoundingClientRect()
+    $('tip').style.left = `${Math.max(8, Math.min(x + 12, innerWidth - r.width - 8))}px`
+    $('tip').style.top = `${Math.max(8, y - r.height - 12)}px`
+  }
+  target.tabIndex = 0
+  target.setAttribute('role', 'img')
+  target.setAttribute('aria-label', `${label} : ${value}`)
+  target.addEventListener('pointermove', (e) => show(e.clientX, e.clientY))
+  target.addEventListener('focus', () => { const r = target.getBoundingClientRect(); show(r.left, r.top) })
+  for (const ev of ['pointerleave', 'blur']) target.addEventListener(ev, () => { $('tip').hidden = true })
+  return target
+}
+
+// ------------------------------------------------ briques
+const card = (title, note, ...content) => el('section', { class: 'card' }, el('div', null, el('h2', null, title), note && el('p', { class: 'soft' }, note)), ...content)
+const tile = (label, value, note) => el('section', { class: 'card tile' }, el('span', { class: 'soft' }, label), el('strong', null, value), note && el('span', { class: 'soft' }, note))
+const empty = (text) => el('p', { class: 'soft' }, text)
+const headImg = (uuid) => {
+  const img = el('img', { class: 'head-img', src: `https://mc-heads.net/avatar/${encodeURIComponent(uuid)}/64`, alt: '' })
+  // Tête introuvable : carré neutre plutôt qu'une image cassée
+  img.onerror = () => img.replaceWith(el('span', { class: 'head-img' }))
+  return img
+}
+/** Colonnes : [titre, numérique ?] */
+const table = (cols, rows) => el('div', { class: 'scroll' }, el('table', null,
+  el('thead', null, el('tr', null, cols.map(([c, n]) => el('th', { class: n ? 'num' : null, scope: 'col' }, c)))),
+  el('tbody', null, rows.map((r) => el('tr', null, r.map((v, i) => el('td', { class: cols[i][1] ? 'num' : null }, v)))))))
+const values = (cols, rows) => el('details', null, el('summary', null, 'Voir les chiffres'), table(cols, rows))
+
+/** Les 30 derniers jours depuis le début des relevés, jours sans partie compris */
+function lastDays() {
+  if (!stats.days.length) return []
+  const byDay = new Map(stats.days.map((d) => [d.day, d]))
+  const out = []
+  for (let i = 29; i >= 0; i--) {
+    const day = new Date(Date.parse(`${stats.today}T12:00:00Z`) - i * 86400000).toISOString().slice(0, 10)
+    if (day >= stats.days[0].day) out.push(byDay.get(day) ?? { day, seconds: 0, players: 0, peak: 0 })
+  }
+  return out
+}
+function columns(days, get, format, unit) {
+  const max = Math.max(1, ...days.map(get))
+  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((s) => max / s <= 4) ?? 10000
+  const top = Math.ceil(max / step) * step
+  const plot = el('div', { class: 'plot' })
+  for (let v = step; v <= top; v += step) plot.append(el('div', { class: 'grid', style: { bottom: `${(v / top) * 100}%` } }, el('span', null, nb.format(v) + unit)))
+  for (const d of days) plot.append(tip(el('div', { class: 'slot' }, el('i', { style: { height: `${(get(d) / top) * 100}%` } })), format(d), dayName(d.day)))
+  return [plot, el('div', { class: 'ends' }, el('span', null, dayName(days[0].day)), days.length > 1 ? el('span', null, dayName(days.at(-1).day)) : null)]
+}
+const WEEK = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+function heat() {
+  const at = new Map(stats.rhythm.map((r) => [r.weekday * 24 + r.hour, r.seconds]))
+  const max = Math.max(1, ...at.values())
+  const grid = el('div', { class: 'heat' }, el('span'), Array.from({ length: 24 }, (_, h) => el('span', null, h % 3 ? '' : `${h} h`)))
+  WEEK.forEach((w, d) => {
+    grid.append(el('span', null, w))
+    for (let h = 0; h < 24; h++) {
+      const s = at.get(d * 24 + h) ?? 0
+      grid.append(tip(el('div', { class: 'cell' }, s ? el('i', { style: { opacity: 0.2 + 0.8 * (s / max) } }) : null), time(s), `${w}, de ${h} h à ${h + 1} h`))
+    }
+  })
+  return el('div', { class: 'scroll' }, grid)
+}
+
+// ------------------------------------------------ pages
+const online = (p) => p.last_beat !== null && stats.now - p.last_beat <= stats.onlineGap
+const sum = (list, f) => list.reduce((n, x) => n + f(x), 0)
+const installs = (r) => ({ windows: r.count(/^Aloria-Setup\.exe$/), linux: r.count(/^Aloria\.(AppImage|deb)$/) })
+const waitReleases = () => empty(releases === null ? 'Chargement depuis GitHub…' : 'GitHub ne répond pas (60 demandes par heure au plus). Réessaie un peu plus tard.')
+
+const pages = {
+  home() {
+    const on = stats.players.filter(online)
+    const active = stats.players.filter((p) => p.last_beat !== null && stats.now - p.last_beat < 7 * 86400)
+    const days = lastDays()
+    const best = stats.days.reduce((a, b) => (b.peak > (a?.peak ?? 0) ? b : a), null)
+    const total = releases ? sum(releases, (r) => installs(r).windows + installs(r).linux) : null
+    return [
+      card('En jeu maintenant', null, on.length
+        ? el('div', { class: 'people' }, on.map((p) => el('span', { class: 'person' }, headImg(p.uuid), p.name, el('span', { class: 'dot' }))))
+        : empty('Personne pour l’instant.')),
+      el('div', { class: 'tiles' },
+        tile('En jeu', nb.format(on.length), best ? `record : ${best.peak}, ${dayName(best.day)}` : null),
+        tile('Actifs sur 7 jours', nb.format(active.length)),
+        tile('Comptes connus', nb.format(stats.players.length)),
+        tile('Temps de jeu total', time(sum(stats.players, (p) => p.play_seconds)), 'depuis le 23 oct. 2026'),
+        tile('Téléchargements', total === null ? '…' : nb.format(total), 'boutons du site')),
+      days.length ? el('div', { class: 'two' },
+        card('Joueurs par jour', 'Comptes différents, 30 derniers jours', ...columns(days, (d) => d.players, (d) => `${plural(d.players, 'joueur', 'joueurs')}, ${d.peak} en même temps au plus`, ''),
+          values([['Jour'], ['Joueurs', 1], ['Record en même temps', 1]], [...days].reverse().map((d) => [dayName(d.day), nb.format(d.players), nb.format(d.peak)]))),
+        card('Temps de jeu par jour', 'Tous les joueurs ensemble, 30 derniers jours', ...columns(days, (d) => d.seconds / 3600, (d) => time(d.seconds), ' h'),
+          values([['Jour'], ['Temps de jeu', 1]], [...days].reverse().map((d) => [dayName(d.day), time(d.seconds)]))))
+        : card('Courbes', null, empty('Les relevés par jour commencent à la prochaine partie.')),
+      card('Quand les gens jouent', `Plus c’est coloré, plus ça joue (heure de Paris)${stats.days.length ? `, depuis le ${dayName(stats.days[0].day)}` : ''}`, heat())
+    ]
+  },
+  players() {
+    const name = (id) => stats.cosmetics.find((c) => c.id === id)?.name ?? id
+    return [card(plural(stats.players.length, 'compte', 'comptes'), 'Du plus grand temps de jeu au plus petit', table(
+      [['Joueur'], ['Dernière partie'], ['7 derniers jours', 1], ['Total', 1], ['Porte'], ['Arrivé']],
+      stats.players.map((p) => [
+        el('span', null, headImg(p.uuid), el('b', null, p.name)),
+        online(p) ? el('span', null, el('span', { class: 'dot' }), ' En jeu') : p.last_beat ? ago(stats.now - p.last_beat) : 'jamais',
+        time(p.week_seconds), time(p.play_seconds),
+        [p.hat, p.cape].filter(Boolean).map(name).join(', ') || '—',
+        p.first_seen ? date(p.first_seen * 1000) : 'avant le 21 déc. 2026'
+      ]))), empty('« 7 derniers jours » se remplit depuis le 21 décembre 2026. Le détail par jour est effacé au bout de 90 jours.')]
+  },
+  downloads() {
+    if (!releases) return [card('Téléchargements', null, waitReleases())]
+    const rows = releases.map((r) => ({ ...r, ...installs(r), updates: r.count(/\.asar$/) }))
+    const w = sum(rows, (r) => r.windows), l = sum(rows, (r) => r.linux)
+    const bars = rows.filter((r) => r.windows + r.linux > 0)
+    const max = Math.max(1, ...bars.map((r) => r.windows + r.linux))
+    const part = (r, n, color, label) => n ? tip(el('i', { style: { width: `${(n / max) * 80}%`, background: color } }), nb.format(n), `${label}, ${r.tag}`) : null
+    return [
+      el('div', { class: 'tiles' }, tile('Total', nb.format(w + l), 'boutons du site'), tile('Windows', nb.format(w)), tile('Linux', nb.format(l), 'AppImage et .deb'),
+        tile('Mises à jour auto', nb.format(rows[0]?.updates ?? 0), `Windows, vers la ${rows[0]?.tag ?? '?'}`)),
+      card('Téléchargements par version', 'Depuis les boutons du site ; les versions à zéro sont dans le tableau',
+        el('div', { class: 'legend' }, el('span', null, el('i', { style: { background: 'var(--s1)' } }), 'Windows'), el('span', null, el('i', { style: { background: 'var(--s2)' } }), 'Linux')),
+        el('div', null, bars.map((r) => el('div', { class: 'hbar' }, el('span', null, r.tag), el('div', null, part(r, r.windows, 'var(--s1)', 'Windows'), part(r, r.linux, 'var(--s2)', 'Linux'), el('b', null, nb.format(r.windows + r.linux)))))),
+        el('details', null, el('summary', null, 'Toutes les versions'), table([['Version'], ['Sortie'], ['Windows', 1], ['Linux', 1], ['Mises à jour auto', 1]],
+          rows.map((r) => [r.tag, date(r.at), nb.format(r.windows), nb.format(r.linux), nb.format(r.updates)])))),
+      empty('Ce sont des téléchargements, pas des personnes : essais, robots et doublons sont comptés.')
+    ]
+  },
+  more() {
+    const got = new Map(stats.owned.map((o) => [o.cosmetic, o.n]))
+    return [el('div', { class: 'two' },
+      card('Cosmétiques', null, table([['Cosmétique'], ['Possédé par', 1], ['Porté par', 1]],
+        stats.cosmetics.map((c) => [c.name, nb.format(got.get(c.id) ?? 0), nb.format(stats.players.filter((p) => p[c.slot] === c.id).length)]))),
+      card('Adresses aloriamc.fr', null, stats.addresses.length ? table([['Adresse'], ['Joueur'], ['Dernier démarrage']],
+        stats.addresses.map((a) => [`${a.name}.aloriamc.fr`, a.owner ?? '—', a.used ? ago(Math.max(0, stats.now - a.updated_at / 1000)) : 'jamais'])) : empty('Aucune adresse réservée.')))]
+  }
+}
+
+function render() {
+  // Les tableaux dépliés le restent au rafraîchissement
+  const open = [...$('page').querySelectorAll('details')].map((d) => d.open)
+  const samePage = $('page').dataset.page === current
+  $('tip').hidden = true
+  $('title').textContent = titles[current]
+  $('page').dataset.page = current
+  $('page').replaceChildren(...pages[current]())
+  if (samePage) $('page').querySelectorAll('details').forEach((d, i) => { d.open = !!open[i] })
+  for (const b of $('nav').querySelectorAll('[data-page]')) {
+    if (b.dataset.page === current) b.setAttribute('aria-current', 'page')
+    else b.removeAttribute('aria-current')
+  }
+}
+
+// ------------------------------------------------ chargement
+async function load() {
+  try {
+    const res = await fetch('/stats/data')
+    $('login').hidden = res.status !== 401
+    $('app').hidden = res.status === 401
+    if (res.status === 401) { stats = null; return }
+    if (!res.ok) throw new Error(res.status)
+    stats = await res.json()
+    $('fresh').textContent = `À jour à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+    render()
+    if (releases === null) loadReleases()
+  } catch {
+    $('app').hidden = false
+    $('fresh').textContent = 'Pas de réponse du serveur, nouvel essai dans une minute.'
+  }
+}
+async function loadReleases() {
+  try {
+    const all = []
+    for (let page = 1; ; page++) {
+      const res = await fetch(`https://api.github.com/repos/Alykell/Aloria/releases?per_page=100&page=${page}`)
+      if (!res.ok) throw new Error(res.status)
+      const list = await res.json()
+      all.push(...list)
+      if (list.length < 100) break
+    }
+    releases = all.map((r) => ({ tag: r.tag_name, at: r.published_at, count: (re) => sum(r.assets.filter((a) => re.test(a.name)), (a) => a.download_count) }))
+  } catch { releases = false }
+  if (stats) render()
+}
+
+const setTheme = (t) => {
+  document.documentElement.dataset.theme = t
+  $('theme').textContent = t === 'night' ? 'Passer au jour' : 'Passer à la nuit'
+}
+setTheme(localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'))
+$('theme').onclick = () => {
+  setTheme(document.documentElement.dataset.theme === 'night' ? 'day' : 'night')
+  localStorage.setItem('theme', document.documentElement.dataset.theme)
+}
+$('nav').addEventListener('click', (e) => {
+  const page = e.target.closest('[data-page]')?.dataset.page
+  if (page && stats) { current = page; render(); scrollTo(0, 0) }
+})
+$('logout').onclick = async () => { await fetch('/stats/logout', { method: 'POST' }); load() }
+$('form').onsubmit = async (e) => {
+  e.preventDefault()
+  $('error').hidden = true
+  const res = await fetch('/stats/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('password').value.trim() }) }).catch(() => null)
+  if (res?.ok) { $('password').value = ''; return load() }
+  $('error').textContent = res?.status === 401 ? 'Mot de passe incorrect.' : 'Pas de réponse du serveur, réessaie.'
+  $('error').hidden = false
+}
+setInterval(() => { if (!document.hidden && stats) load() }, 60000)
+load()
+</script>
+</body>
+</html>

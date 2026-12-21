@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confidentialité — Aloria</title>
-  <meta name="description" content="Ce qu'Aloria fait de tes données : rien n'est collecté, tout reste sur ton PC.">
+  <meta name="description" content="Ce qu'Aloria fait de tes données : ce qui reste sur ton PC, ce que garde le service d'Aloria et comment le faire effacer.">
   <meta name="theme-color" content="#1a9bc7">
   <link rel="alternate" hreflang="fr" href="https://alykell.github.io/Aloria/confidentialite.html">
   <link rel="alternate" hreflang="en" href="https://alykell.github.io/Aloria/en/privacy.html">
@@ -29,7 +29,9 @@
 
   <main class="section legal">
     <h1>Confidentialité</h1>
-    <p class="section__lead">En bref : Aloria ne collecte aucune donnée. Pas de compte Aloria, pas de statistiques, pas de publicité.</p>
+    <p class="section__lead">En bref : tes mots de passe, mondes et réglages restent sur ton PC. Le service d'Aloria garde ton pseudo et ton temps
+      de jeu, pour les cosmétiques et pour des statistiques que seul le créateur d'Aloria peut voir. Pas de publicité, aucune donnée vendue.</p>
+    <p>Dernière mise à jour : 21 décembre 2026.</p>
 
     <h2>Ce qui reste sur ton PC</h2>
     <p>Tes comptes Microsoft (jetons de connexion), profils, réglages, mondes et mods sont enregistrés uniquement sur ton
@@ -37,16 +39,52 @@
       <code>~/.config/Aloria</code>). Les jetons de connexion sont chiffrés avec la protection de Windows (DPAPI), ou le
       trousseau du système sous Linux quand il y en a un. Aloria ne les envoie qu'aux services officiels listés ci-dessous.</p>
 
-    <h2>Les services qu'Aloria contacte</h2>
-    <p>Aloria communique uniquement avec ces services, et seulement pour ce dont tu as besoin :</p>
+    <h2 id="service">Ce que garde le service d'Aloria</h2>
+    <p>Aloria a un petit service en ligne, pour les cosmétiques et les adresses de serveur en <code>aloriamc.fr</code>. Quand tu
+      joues avec un compte Minecraft connecté, ou que tu ouvres la page Cosmétiques, il enregistre :</p>
+    <ul class="legal__list">
+      <li>ton <strong>pseudo</strong> et ton <strong>identifiant Minecraft</strong> (UUID), et la date de ta première connexion ;</li>
+      <li>ton <strong>temps de jeu</strong> avec Aloria et l'heure de ta <strong>dernière activité</strong> (le launcher prévient le
+        service chaque minute pendant une partie) ;</li>
+      <li>ton <strong>temps de jeu par jour</strong>, effacé au bout de 90 jours ;</li>
+      <li>tes <strong>cosmétiques</strong>, possédés et portés ;</li>
+      <li>si tu en réserves, tes <strong>adresses de serveur</strong> et le relais playit vers lequel elles pointent.</li>
+    </ul>
+    <p><strong>À quoi ça sert :</strong> débloquer et afficher les cosmétiques, faire marcher les adresses de serveur, et savoir combien de
+      personnes utilisent Aloria (joueurs en jeu, temps de jeu, jours et heures les plus actifs).</p>
+    <p><strong>Qui le voit :</strong> Alykell, le créateur d'Aloria, est le seul à avoir accès aux statistiques, sur une page privée. Deux
+      choses sont visibles par les autres : les cosmétiques que tu portes (Aloria HUD les affiche en jeu) et les adresses de
+      serveur, qui sont publiques comme toute adresse internet.</p>
+    <p><strong>Ce qui n'est pas enregistré :</strong> ton adresse IP, ton e-mail, tes jetons de connexion, tes messages, tes mods et
+      les serveurs que tu rejoins.</p>
+    <p><strong>Où et combien de temps :</strong> les données sont chez <a href="https://www.cloudflare.com/fr-fr/privacypolicy/">Cloudflare</a>,
+      qui héberge le service et traite ton adresse IP le temps de répondre. À part le temps de jeu par jour, elles sont gardées
+      tant que le service existe ou jusqu'à ce que tu demandes leur suppression. Une adresse de serveur inutilisée est libérée au bout de 180 jours.
+      Les totaux par jour et par heure, sans pseudo, sont conservés.</p>
+
+    <h2 id="droits">Voir, corriger ou supprimer tes données</h2>
+    <p>Écris à Alykell en message privé sur le <a href="https://discord.gg/V8HbUfJksC">Discord d'Aloria</a> : tu peux demander à voir
+      tes données, à les corriger, à les supprimer, ou t'opposer à leur utilisation pour les statistiques. Une vérification que le compte
+      Minecraft est bien le tien peut être demandée. Supprimer tes données retire aussi tes cosmétiques et tes adresses de serveur, et
+      jouer de nouveau avec un compte connecté en crée de nouvelles. Alykell est responsable de ces données, qui sont utilisées pour
+      fournir le service et, pour les statistiques, dans l'intérêt légitime de suivre l'usage d'Aloria. En cas de désaccord, tu peux
+      t'adresser à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+
+    <h2>Les autres services qu'Aloria contacte</h2>
+    <p>Aloria communique aussi avec ces services, selon ce que tu utilises :</p>
     <ul class="legal__list">
       <li><strong>Microsoft, Xbox Live et Mojang</strong> : connexion à ton compte quand tu te connectes, vérification
         que tu possèdes Minecraft, et téléchargement officiel du jeu et de Java quand tu lances un profil.
         <a href="https://privacy.microsoft.com/fr-fr/privacystatement">Politique de confidentialité de Microsoft</a>.</li>
       <li><strong>Fabric</strong> (meta.fabricmc.net), <strong>Forge</strong> (maven.minecraftforge.net) et <strong>NeoForge</strong>
         (maven.neoforged.net) : téléchargement du chargeur de mods pour les profils qui l'utilisent.</li>
-      <li><strong>Modrinth</strong> : recherche et téléchargement des mods, packs de ressources, shaders et modpacks que tu choisis.
+      <li><strong>Modrinth</strong> et <strong>CurseForge</strong> : recherche et téléchargement des mods, packs de ressources, shaders et modpacks que tu choisis.
         <a href="https://modrinth.com/legal/privacy">Politique de confidentialité de Modrinth</a>.</li>
+      <li><strong>mc-heads.net</strong> : images des têtes des joueurs, demandées avec leur pseudo ou leur identifiant Minecraft.</li>
+      <li><strong>PaperMC, GeyserMC et playit.gg</strong> : si tu crées un serveur, téléchargement du serveur et tunnel qui permet à
+        tes amis de le rejoindre.</li>
+      <li><strong>Cloudflare et Google (DNS)</strong> : Aloria HUD leur demande où se trouve un serveur quand tu rejoins une adresse
+        <code>aloriamc.fr</code>.</li>
       <li><strong>GitHub</strong> : au démarrage, Aloria vérifie s'il existe une nouvelle version et la télécharge.
         Aucune donnée personnelle n'est envoyée, seulement la demande de téléchargement.
         <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">Politique de confidentialité de GitHub</a>.</li>
@@ -56,9 +94,8 @@
     </ul>
 
     <h2>In English</h2>
-    <p>This program will not transfer any information to other networked systems unless specifically requested by the user
-      or the person installing or operating it, except for the automatic update check described above (a download request
-      to GitHub, without personal data). Sign-in tokens are stored only on the user's computer, encrypted with the Windows
+    <p>The Aloria service stores your Minecraft name, UUID, play time, last activity, cosmetics and server addresses.
+      The full policy is <a href="en/privacy.html">available in English</a>. Sign-in tokens are stored only on the user's computer, encrypted with the Windows
       data protection API (or the system keyring on Linux, when available), and are only sent to Microsoft, Xbox Live and Mojang.</p>
 
     <h2>Désinstallation</h2>

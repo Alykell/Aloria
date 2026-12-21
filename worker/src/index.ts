@@ -10,10 +10,13 @@
 
 import { PLAYER_CERTIFICATE_KEYS } from './mojangKeys'
 import { checkAddress, claimAddress, expireAddresses, myAddresses, pointAddress, releaseAddress, type AddressEnv } from './addresses'
+import { expireDaily, recordBeat, statsRoute } from './stats'
 
 export interface Env extends AddressEnv {
   DB: D1Database
   SESSION_SECRET: string
+  /** Mot de passe de la page /stats (stats.ts) */
+  STATS_PASSWORD: string
 }
 
 type Slot = 'cape' | 'hat'
@@ -135,7 +138,7 @@ interface PlayerRow {
 }
 
 async function player(env: Env, uuid: string, name: string): Promise<PlayerRow> {
-  await env.DB.prepare('INSERT INTO players (uuid, name) VALUES (?1, ?2) ON CONFLICT (uuid) DO UPDATE SET name = ?2').bind(uuid, name).run()
+  await env.DB.prepare('INSERT INTO players (uuid, name, first_seen) VALUES (?1, ?2, unixepoch()) ON CONFLICT (uuid) DO UPDATE SET name = ?2').bind(uuid, name).run()
   return (await env.DB.prepare('SELECT * FROM players WHERE uuid = ?').bind(uuid).first<PlayerRow>())!
 }
 
@@ -166,6 +169,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const route = `${request.method} ${url.pathname}`
+
+    const stats = await statsRoute(request, env, CATALOG.map((c) => ({ id: c.id, slot: c.slot, name: c.name.fr })))
+    if (stats) return stats
 
     // Ce que portent ces joueurs (lu par Aloria HUD pour dessiner les autres) : ?uuids=a,b,c (100 au plus)
     if (route === 'GET /players') {
@@ -205,6 +211,8 @@ export default {
         const credit = gap <= BEAT_GAP ? Math.min(gap, BEAT_CREDIT) : 0
         await env.DB.prepare('UPDATE players SET play_seconds = play_seconds + ?1, last_beat = ?2 WHERE uuid = ?3').bind(credit, now, row.uuid).run()
         row.play_seconds += credit
+        // Un souci de statistiques ne doit pas faire échouer le battement
+        await recordBeat(env, row.uuid, credit, now).catch((err) => console.error('[stats]', err))
       }
       return json({ playMinutes: Math.floor(row.play_seconds / 60) })
     }
@@ -258,8 +266,9 @@ export default {
     return fail(404, 'route inconnue')
   },
 
-  // Tous les jours : noms abandonnés libérés
+  // Tous les jours : vieux détails de temps de jeu effacés, noms abandonnés libérés
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+    await expireDaily(env)
     await expireAddresses(env)
   }
 }

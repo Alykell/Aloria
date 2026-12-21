@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy — Aloria</title>
-  <meta name="description" content="What Aloria does with your data: nothing is collected, everything stays on your PC.">
+  <meta name="description" content="What Aloria does with your data: what stays on your PC, what the Aloria service keeps and how to have it deleted.">
   <meta name="theme-color" content="#1a9bc7">
   <link rel="alternate" hreflang="fr" href="https://alykell.github.io/Aloria/confidentialite.html">
   <link rel="alternate" hreflang="en" href="https://alykell.github.io/Aloria/en/privacy.html">
@@ -29,7 +29,9 @@
 
   <main class="section legal">
     <h1>Privacy</h1>
-    <p class="section__lead">In short: Aloria collects no data. No Aloria account, no analytics, no ads.</p>
+    <p class="section__lead">In short: your passwords, worlds and settings stay on your PC. The Aloria service keeps your player name and play
+      time, for cosmetics and for statistics that only Aloria's creator can see. No ads, no data sold.</p>
+    <p>Last updated: December 21, 2026.</p>
 
     <h2>What stays on your PC</h2>
     <p>Your Microsoft accounts (sign-in tokens), profiles, settings, worlds and mods are only stored on your computer,
@@ -37,16 +39,52 @@
       <code>~/.config/Aloria</code>). Sign-in tokens are encrypted with Windows data protection (DPAPI), or the system keyring
       on Linux when there is one. Aloria only sends them to the official services listed below.</p>
 
-    <h2>The services Aloria contacts</h2>
-    <p>Aloria only talks to these services, and only for what you need:</p>
+    <h2 id="service">What the Aloria service keeps</h2>
+    <p>Aloria has a small online service, for cosmetics and <code>aloriamc.fr</code> server addresses. When you play with a
+      signed-in Minecraft account, or open the Cosmetics page, it stores:</p>
+    <ul class="legal__list">
+      <li>your <strong>player name</strong> and <strong>Minecraft identifier</strong> (UUID), and the date you first connected;</li>
+      <li>your <strong>play time</strong> with Aloria and the time of your <strong>last activity</strong> (the launcher tells the
+        service every minute while you play);</li>
+      <li>your <strong>play time per day</strong>, deleted after 90 days;</li>
+      <li>your <strong>cosmetics</strong>, owned and worn;</li>
+      <li>if you reserve any, your <strong>server addresses</strong> and the playit relay they point to.</li>
+    </ul>
+    <p><strong>What it is for:</strong> unlocking and showing cosmetics, making server addresses work, and knowing how many people use
+      Aloria (players in game, play time, busiest days and hours).</p>
+    <p><strong>Who sees it:</strong> Alykell, Aloria's creator, is the only one with access to the statistics, on a private page. Two
+      things are visible to others: the cosmetics you wear (Aloria HUD shows them in game) and server addresses, which are
+      public like any internet address.</p>
+    <p><strong>What is not stored:</strong> your IP address, your email, your sign-in tokens, your messages, your mods and the
+      servers you join.</p>
+    <p><strong>Where and for how long:</strong> the data is held by <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>,
+      which hosts the service and processes your IP address while answering. Apart from play time per day, it is kept for as long as the
+      service exists or until you ask for it to be deleted. An unused server address is released after 180 days. Totals per day and per
+      hour, without names, are kept.</p>
+
+    <h2 id="rights">See, correct or delete your data</h2>
+    <p>Send Alykell a private message on the <a href="https://discord.gg/V8HbUfJksC">Aloria Discord</a>: you can ask to see your
+      data, correct it, delete it, or object to its use for statistics. You may be asked to show that the Minecraft account is yours.
+      Deleting your data also removes your cosmetics and server addresses, and playing again with a signed-in account creates new data.
+      Alykell is responsible for this data, which is used to provide the service and, for statistics, under the legitimate interest of
+      following how Aloria is used. If you disagree, you can contact your data protection authority (in France, the
+      <a href="https://www.cnil.fr/en">CNIL</a>).</p>
+
+    <h2>The other services Aloria contacts</h2>
+    <p>Aloria also talks to these services, depending on what you use:</p>
     <ul class="legal__list">
       <li><strong>Microsoft, Xbox Live and Mojang</strong>: signing in to your account when you sign in, checking that you own
         Minecraft, and the official download of the game and Java when you start a profile.
         <a href="https://privacy.microsoft.com/en-us/privacystatement">Microsoft privacy statement</a>.</li>
       <li><strong>Fabric</strong> (meta.fabricmc.net), <strong>Forge</strong> (maven.minecraftforge.net) and <strong>NeoForge</strong>
         (maven.neoforged.net): downloading the mod loader for the profiles that use it.</li>
-      <li><strong>Modrinth</strong>: searching and downloading the mods, resource packs, shaders and modpacks you choose.
+      <li><strong>Modrinth</strong> and <strong>CurseForge</strong>: searching and downloading the mods, resource packs, shaders and modpacks you choose.
         <a href="https://modrinth.com/legal/privacy">Modrinth privacy policy</a>.</li>
+      <li><strong>mc-heads.net</strong>: pictures of players' heads, requested with their name or Minecraft identifier.</li>
+      <li><strong>PaperMC, GeyserMC and playit.gg</strong>: if you create a server, downloading it and the tunnel that lets your
+        friends join.</li>
+      <li><strong>Cloudflare and Google (DNS)</strong>: Aloria HUD asks them where a server is when you join an
+        <code>aloriamc.fr</code> address.</li>
       <li><strong>GitHub</strong>: at startup, Aloria checks whether there is a new version and downloads it.
         No personal data is sent, only the download request.
         <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</li>
@@ -54,9 +92,6 @@
         server, as you choose). This goes through Discord on your computer; you can turn it off in Aloria's Settings.
         <a href="https://discord.com/privacy">Discord privacy policy</a>.</li>
     </ul>
-
-    <p>This program will not transfer any information to other networked systems unless specifically requested by the user
-      or the person installing or operating it, except for the automatic update check described above.</p>
 
     <h2>Uninstalling</h2>
     <p>Uninstall Aloria from Windows (Settings → Apps). Your worlds and settings are kept in
