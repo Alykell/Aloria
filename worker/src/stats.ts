@@ -57,8 +57,24 @@ export function parisTime(ms: number): { day: string; hour: number; weekday: num
   return { day, hour: Number(p.hour), weekday: (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7 }
 }
 
-/** À chaque battement compté : temps du jour, joueurs différents, record de joueurs en même temps, heure de la semaine */
-export async function recordBeat(env: StatsEnv, uuid: string, seconds: number, now: number): Promise<void> {
+interface Versions {
+  app: string
+  os: string
+  game: string
+  loader: string
+}
+
+/** Versions envoyées par le launcher (0.3.3 et plus) ; null si absentes ou bizarres */
+export function readVersions(body: unknown): Versions | null {
+  const v = (body ?? {}) as Partial<Record<keyof Versions, unknown>>
+  const ok = (x: unknown, re: RegExp): x is string => typeof x === 'string' && re.test(x)
+  if (!ok(v.app, /^\d{1,3}(\.\d{1,3}){2}$/) || !ok(v.os, /^(win32|linux|darwin)$/)) return null
+  if (!ok(v.game, /^[\w.+-]{1,32}$/) || !ok(v.loader, /^(vanilla|fabric|forge|neoforge)$/)) return null
+  return { app: v.app, os: v.os, game: v.game, loader: v.loader }
+}
+
+/** À chaque battement compté : temps du jour, joueurs différents, record de joueurs en même temps, heure de la semaine, versions */
+export async function recordBeat(env: StatsEnv, uuid: string, seconds: number, now: number, versions: Versions | null): Promise<void> {
   const { day, hour, weekday } = parisTime(now * 1000)
   await env.DB.batch([
     env.DB.prepare('INSERT INTO daily (day, uuid, seconds) VALUES (?1, ?2, ?3) ON CONFLICT (day, uuid) DO UPDATE SET seconds = seconds + ?3').bind(day, uuid, seconds),
@@ -67,7 +83,14 @@ export async function recordBeat(env: StatsEnv, uuid: string, seconds: number, n
        VALUES (?1, ?2, (SELECT COUNT(*) FROM daily WHERE day = ?1), (SELECT COUNT(*) FROM players WHERE last_beat >= ?3))
        ON CONFLICT (day) DO UPDATE SET seconds = days.seconds + excluded.seconds, players = excluded.players, peak = MAX(days.peak, excluded.peak)`
     ).bind(day, seconds, now - ONLINE_GAP),
-    env.DB.prepare('INSERT INTO rhythm (weekday, hour, seconds) VALUES (?1, ?2, ?3) ON CONFLICT (weekday, hour) DO UPDATE SET seconds = seconds + ?3').bind(weekday, hour, seconds)
+    env.DB.prepare('INSERT INTO rhythm (weekday, hour, seconds) VALUES (?1, ?2, ?3) ON CONFLICT (weekday, hour) DO UPDATE SET seconds = seconds + ?3').bind(weekday, hour, seconds),
+    ...(versions
+      ? [
+          env.DB.prepare('UPDATE players SET app = ?, os = ?, game = ?, loader = ? WHERE uuid = ?').bind(versions.app, versions.os, versions.game, versions.loader, uuid),
+          env.DB.prepare('INSERT INTO played (game, loader, seconds) VALUES (?1, ?2, ?3) ON CONFLICT (game, loader) DO UPDATE SET seconds = seconds + ?3')
+            .bind(versions.game, versions.loader, seconds)
+        ]
+      : [])
   ])
 }
 
@@ -81,20 +104,21 @@ export async function expireDaily(env: StatsEnv): Promise<void> {
 async function data(env: StatsEnv, cosmetics: { id: string; slot: string; name: string }[]) {
   const now = Math.floor(Date.now() / 1000)
   const week = parisTime(Date.now() - 6 * 86_400_000).day
-  const [players, owned, days, rhythm, addresses] = await env.DB.batch([
+  const [players, owned, days, rhythm, addresses, played] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT p.uuid, p.name, p.play_seconds, p.last_beat, p.cape, p.hat, p.first_seen,
+      `SELECT p.uuid, p.name, p.play_seconds, p.last_beat, p.cape, p.hat, p.first_seen, p.app, p.os, p.game, p.loader,
               COALESCE((SELECT SUM(seconds) FROM daily d WHERE d.uuid = p.uuid AND d.day >= ?), 0) AS week_seconds
        FROM players p ORDER BY p.play_seconds DESC`
     ).bind(week),
     env.DB.prepare('SELECT cosmetic, COUNT(*) AS n FROM owned GROUP BY cosmetic'),
     env.DB.prepare('SELECT day, seconds, players, peak FROM days ORDER BY day DESC LIMIT 400'),
     env.DB.prepare('SELECT weekday, hour, seconds FROM rhythm'),
-    env.DB.prepare('SELECT a.name, a.created_at, a.updated_at, a.target IS NOT NULL AS used, p.name AS owner FROM addresses a LEFT JOIN players p ON p.uuid = a.uuid ORDER BY a.updated_at DESC')
+    env.DB.prepare('SELECT a.name, a.created_at, a.updated_at, a.target IS NOT NULL AS used, p.name AS owner FROM addresses a LEFT JOIN players p ON p.uuid = a.uuid ORDER BY a.updated_at DESC'),
+    env.DB.prepare('SELECT game, loader, seconds FROM played ORDER BY seconds DESC')
   ])
   return {
     now, today: parisTime(Date.now()).day, onlineGap: ONLINE_GAP, cosmetics,
-    players: players.results, owned: owned.results, days: days.results.reverse(), rhythm: rhythm.results, addresses: addresses.results
+    players: players.results, owned: owned.results, days: days.results.reverse(), rhythm: rhythm.results, addresses: addresses.results, played: played.results
   }
 }
 

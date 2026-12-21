@@ -1,6 +1,7 @@
 import { createSign } from 'node:crypto'
+import { app } from 'electron'
 import { getValidSession } from './auth/accounts'
-import type { CosmeticSlot, CosmeticsState } from '../shared/types'
+import type { CosmeticSlot, CosmeticsState, Loader } from '../shared/types'
 
 /**
  * Cosmétiques d'Aloria (capes, chapeaux…) : Worker Cloudflare du dossier worker/.
@@ -67,7 +68,10 @@ export const cosmeticsState = (uuid: string) => call<CosmeticsState>(uuid, 'GET'
 export const claimCosmetic = (uuid: string, id: string) => call<CosmeticsState>(uuid, 'POST', '/claim', { id })
 export const equipCosmetic = (uuid: string, slot: CosmeticSlot, id: string | null) => call<CosmeticsState>(uuid, 'POST', '/equip', { slot, id })
 
-/** Battement pendant une partie (chaque minute) : le Worker ajoute le temps de jeu ; sans réseau, la minute est perdue */
-export function cosmeticsHeartbeat(uuid: string): void {
-  call(uuid, 'POST', '/heartbeat').catch((err) => console.warn('[cosmétiques] battement', err instanceof Error ? err.message : err))
+/**
+ * Battement pendant une partie (chaque minute) : le Worker ajoute le temps de jeu ; sans réseau, la minute est perdue.
+ * Versions utilisées : statistiques privées, annoncées dans site/confidentialite.html
+ */
+export function cosmeticsHeartbeat(uuid: string, game: string, loader: Loader): void {
+  call(uuid, 'POST', '/heartbeat', { app: app.getVersion(), os: process.platform, game, loader }).catch((err) => console.warn('[cosmétiques] battement', err instanceof Error ? err.message : err))
 }

@@ -10,7 +10,7 @@
 
 import { PLAYER_CERTIFICATE_KEYS } from './mojangKeys'
 import { checkAddress, claimAddress, expireAddresses, myAddresses, pointAddress, releaseAddress, type AddressEnv } from './addresses'
-import { expireDaily, recordBeat, statsRoute } from './stats'
+import { expireDaily, readVersions, recordBeat, statsRoute } from './stats'
 
 export interface Env extends AddressEnv {
   DB: D1Database
@@ -212,7 +212,7 @@ export default {
         await env.DB.prepare('UPDATE players SET play_seconds = play_seconds + ?1, last_beat = ?2 WHERE uuid = ?3').bind(credit, now, row.uuid).run()
         row.play_seconds += credit
         // Un souci de statistiques ne doit pas faire échouer le battement
-        await recordBeat(env, row.uuid, credit, now).catch((err) => console.error('[stats]', err))
+        await recordBeat(env, row.uuid, credit, now, readVersions(await request.json().catch(() => null))).catch((err) => console.error('[stats]', err))
       }
       return json({ playMinutes: Math.floor(row.play_seconds / 60) })
     }

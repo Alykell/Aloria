@@ -256,7 +256,7 @@ export async function play(sender: WebContents, profileId: string, join?: JoinTa
       game.playClock = setInterval(() => {
         countPlayTime(game)
         // Temps de jeu des cosmétiques, compté par le Worker (comptes connectés seulement)
-        if (active) cosmeticsHeartbeat(active)
+        if (active) cosmeticsHeartbeat(active, gameVersion, profile.loader)
       }, 60_000)
       sendStatus()
       // Réglages à récupérer à la fermeture du jeu, même si le launcher est fermé entre-temps

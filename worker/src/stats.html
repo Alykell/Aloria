@@ -82,7 +82,7 @@ details table { margin-top: 8px; }
 .slot:hover i, .slot:focus i { filter: brightness(1.2); }
 .ends { margin-left: 40px; display: flex; justify-content: space-between; font-size: 12px; color: var(--text-soft); margin-top: -8px; }
 
-.hbar { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
+.hbar { display: grid; grid-template-columns: var(--name, 70px) 1fr; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
 .hbar div { display: flex; align-items: center; gap: 2px; }
 .hbar i { height: 16px; }
 .hbar i:last-of-type { border-radius: 0 4px 4px 0; }
@@ -129,6 +129,7 @@ details table { margin-top: 8px; }
     <button data-page="home">Vue d’ensemble</button>
     <button data-page="players">Joueurs</button>
     <button data-page="downloads">Téléchargements</button>
+    <button data-page="versions">Versions</button>
     <button data-page="more">Cosmétiques et adresses</button>
     <span class="gap"></span>
     <button id="theme"></button>
@@ -160,10 +161,13 @@ const date = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', 
 const dayName = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
 const ago = (s) => (s < 3600 ? `il y a ${Math.max(1, Math.floor(s / 60))} min` : s < 86400 ? `il y a ${Math.floor(s / 3600)} h` : `il y a ${Math.floor(s / 86400)} j`)
 
+const LOADERS = { vanilla: 'Minecraft', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge' }
+const SYSTEMS = { win32: 'Windows', linux: 'Linux', darwin: 'Mac' }
+const gameName = (g) => `${LOADERS[g.loader] ?? g.loader} ${g.game}`
 let stats = null
 let releases = null // null = en cours, false = échec
 let current = 'home'
-const titles = { home: 'Vue d’ensemble', players: 'Joueurs', downloads: 'Téléchargements', more: 'Cosmétiques et adresses' }
+const titles = { home: 'Vue d’ensemble', players: 'Joueurs', downloads: 'Téléchargements', versions: 'Versions', more: 'Cosmétiques et adresses' }
 
 // ------------------------------------------------ info-bulle
 function tip(target, value, label) {
@@ -269,11 +273,12 @@ const pages = {
   players() {
     const name = (id) => stats.cosmetics.find((c) => c.id === id)?.name ?? id
     return [card(plural(stats.players.length, 'compte', 'comptes'), 'Du plus grand temps de jeu au plus petit', table(
-      [['Joueur'], ['Dernière partie'], ['7 derniers jours', 1], ['Total', 1], ['Porte'], ['Arrivé']],
+      [['Joueur'], ['Dernière partie'], ['7 derniers jours', 1], ['Total', 1], ['Joue en'], ['Porte'], ['Arrivé']],
       stats.players.map((p) => [
         el('span', null, headImg(p.uuid), el('b', null, p.name)),
         online(p) ? el('span', null, el('span', { class: 'dot' }), ' En jeu') : p.last_beat ? ago(stats.now - p.last_beat) : 'jamais',
         time(p.week_seconds), time(p.play_seconds),
+        p.game ? el('span', { title: `Aloria v${p.app}, ${SYSTEMS[p.os] ?? p.os}` }, gameName(p)) : '—',
         [p.hat, p.cape].filter(Boolean).map(name).join(', ') || '—',
         p.first_seen ? date(p.first_seen * 1000) : 'avant le 21 déc. 2026'
       ]))), empty('« 7 derniers jours » se remplit depuis le 21 décembre 2026. Le détail par jour est effacé au bout de 90 jours.')]
@@ -294,6 +299,24 @@ const pages = {
         el('details', null, el('summary', null, 'Toutes les versions'), table([['Version'], ['Sortie'], ['Windows', 1], ['Linux', 1], ['Mises à jour auto', 1]],
           rows.map((r) => [r.tag, date(r.at), nb.format(r.windows), nb.format(r.linux), nb.format(r.updates)])))),
       empty('Ce sont des téléchargements, pas des personnes : essais, robots et doublons sont comptés.')
+    ]
+  },
+  versions() {
+    const known = stats.players.filter((p) => p.app)
+    if (!known.length) return [card('Versions', null, empty('Rien pour l’instant : les versions arrivent avec le launcher 0.3.3.'))]
+    const count = (f) => [...known.reduce((m, p) => m.set(f(p), (m.get(f(p)) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1])
+    const max = Math.max(1, ...stats.played.map((g) => g.seconds))
+    return [
+      card('Versions de Minecraft les plus jouées', 'Temps de jeu de tous les joueurs, depuis le launcher 0.3.3',
+        el('div', null, stats.played.map((g) => {
+          const row = el('div', { class: 'hbar' }, el('span', null, gameName(g)), el('div', null,
+            tip(el('i', { style: { width: `${(g.seconds / max) * 75}%`, background: 'var(--s1)' } }), time(g.seconds), gameName(g)), el('b', null, time(g.seconds))))
+          row.style.setProperty('--name', '130px')
+          return row
+        }))),
+      el('div', { class: 'two' },
+        card('Version d’Aloria', 'Dernière vue pour chaque compte', table([['Version'], ['Comptes', 1]], count((p) => p.app).map(([v, n]) => [`v${v}`, nb.format(n)]))),
+        card('Système', 'Dernier vu pour chaque compte', table([['Système'], ['Comptes', 1]], count((p) => SYSTEMS[p.os] ?? p.os).map(([v, n]) => [v, nb.format(n)]))))
     ]
   },
   more() {
