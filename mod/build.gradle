@@ -44,6 +44,7 @@ def renameSteps = [
 		'.gui.screen() => .screen',
 		'.gui.overlay() => .getOverlay()',
 		'mc.gui.hud.isHidden() => mc.options.hideGui',
+		'mc.gui.hud.getChat() => mc.gui.getChat()',
 		'.mainCamera() => .getMainCamera()',
 		'mc.gameRenderer.mainRenderTarget() => mc.getMainRenderTarget()',
 		'EntityTypes => EntityType',

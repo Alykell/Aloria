@@ -11,6 +11,9 @@ import org.jspecify.annotations.Nullable;
  * qui envoie leur point d'ancrage habituel vers celui choisi dans la disposition, avec la taille choisie.
  */
 public final class GameElements {
+	/** begin() sans end() (0 entre deux images) : vérifié par l'auto-test */
+	static int open;
+
 	private GameElements() {
 	}
 
@@ -36,6 +39,7 @@ public final class GameElements {
 
 	/** Avant le dessin de l'élément : toujours appelé avec end() (la pile est poussée même sans déplacement) */
 	public static void begin(GuiGraphicsExtractor g, String id) {
+		open++;
 		Gfx.push(g);
 		float[] t = transform(id);
 		if (t == null) return;
@@ -45,6 +49,7 @@ public final class GameElements {
 	}
 
 	public static void end(GuiGraphicsExtractor g) {
+		open--;
 		Gfx.pop(g);
 	}
 

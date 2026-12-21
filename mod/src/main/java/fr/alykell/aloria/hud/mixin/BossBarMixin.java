@@ -16,7 +16,8 @@ public class BossBarMixin {
 		GameElements.begin(graphics, "bossbar");
 	}
 
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	// RETURN et pas TAIL : le jeu sort plus tôt sans boss, et la transformation resterait sur la suite du HUD
+	@Inject(method = "extractRenderState", at = @At("RETURN"))
 	private void aloriahud$restoreBossBars(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		GameElements.end(graphics);
 	}

@@ -26,9 +26,9 @@ public class LowFireMixin {
 	}
 
 	//#if MC >= 260200
-	@Inject(method = "submitFire", at = @At("TAIL"))
+	@Inject(method = "submitFire", at = @At("RETURN"))
 	//#else
-	//$$ @Inject(method = "renderFire", at = @At("TAIL"))
+	//$$ @Inject(method = "renderFire", at = @At("RETURN"))
 	//#endif
 	private static void aloriahud$restoreFire(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack) {
 		poseStack.popPose();

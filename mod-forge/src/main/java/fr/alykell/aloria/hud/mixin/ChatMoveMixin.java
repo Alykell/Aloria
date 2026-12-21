@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Chat déplacé et agrandi (élément du jeu) ; la souris est ramenée à sa place habituelle pour les clics. */
+/**
+ * Chat déplacé et agrandi (élément du jeu) ; la souris est ramenée à sa place habituelle pour les clics.
+ * RETURN et pas TAIL : le jeu sort plus tôt quand le chat est vide, et la transformation resterait sur tout le HUD.
+ */
 @Mixin(GuiNewChat.class)
 public class ChatMoveMixin {
 	@Inject(method = "drawChat", at = @At("HEAD"), require = 0)
@@ -16,7 +19,7 @@ public class ChatMoveMixin {
 		GameElements.beginChat();
 	}
 
-	@Inject(method = "drawChat", at = @At("TAIL"), require = 0)
+	@Inject(method = "drawChat", at = @At("RETURN"), require = 0)
 	private void aloriahud$restoreChat(int updateCounter, CallbackInfo ci) {
 		GameElements.end();
 	}

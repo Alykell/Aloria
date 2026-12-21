@@ -939,6 +939,19 @@ public final class SelfTest {
 				&& GameElements.transform("chat") != null && GameElements.transform("bossbar") != null);
 		});
 		add("capture éléments déplacés", 5, () -> screenshot(mc, "21-elements-deplaces"));
+		// Chat vide et aucun boss : le jeu ne dessine rien, le reste du HUD ne doit pas bouger
+		add("éléments vides", 2, () -> {
+			command(mc, "bossbar set aloria:test visible false");
+			return true;
+		});
+		add("chat vidé", 30, () -> {
+			mc.gui.hud.getChat().clearMessages(true);
+			return true;
+		});
+		add("capture éléments vides", 5, () -> {
+			check("aucune transformation oubliée, chat et boss vides (" + GameElements.open + ")", GameElements.open == 0);
+			return screenshot(mc, "21b-elements-vides");
+		});
 		add("disposition des éléments", 2, () -> {
 			mc.gui.setScreen(new HudLayoutScreen(new HudMenuScreen(null)));
 			return true;

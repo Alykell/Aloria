@@ -25,6 +25,7 @@ export function modrinthLoaders(type: ContentType, loader: Loader): string[] {
 const usesIris = (loader: Loader) => loader === 'fabric' || loader === 'neoforge'
 const EXTENSIONS: Record<ContentType, string[]> = { mod: ['.jar'], resourcepack: ['.zip'], shader: ['.zip'], datapack: ['.zip'] }
 const IRIS_PROJECT = 'YL57xq9U'
+const FABRIC_API_PROJECT = 'P7dR8mSH'
 const LOADER_NAMES: Record<Loader, string> = { vanilla: 'Minecraft', fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge' }
 const DISABLED = '.disabled'
 
@@ -277,6 +278,29 @@ export async function installContent(profileId: string, projectId: string, type:
     // On garde la trace de ce qui a pu être installé, même en cas d'erreur en cours de route
     await writeIndex(ctx.gameDir, index)
   }
+}
+
+/**
+ * Profil en « Dernière version » (ou dont la version a été changée) : la Fabric API installée pour l'ancienne version du jeu
+ * empêche la nouvelle de se lancer (« Incompatible mods found! »). Elle est remplacée par celle de la version lancée.
+ * Seulement celle qu'Aloria a installée, si elle est activée ; renvoie la nouvelle version, ou null si rien n'a changé.
+ */
+export async function refreshFabricApi(profileId: string): Promise<string | null> {
+  const ctx = await context(profileId)
+  if (ctx.profile.loader !== 'fabric') return null
+  const index = await readIndex(ctx.gameDir)
+  const found = Object.entries(index).find(([, e]) => e.projectId === FABRIC_API_PROJECT || e.modrinthId === FABRIC_API_PROJECT)
+  if (!found || !existsSync(join(ctx.gameDir, FOLDERS.mod, found[0]))) return null
+  const [, entry] = found
+  // « 0.161.0+26.3 » : la version du jeu est à la fin, inutile de demander à Modrinth dans le cas habituel
+  if (entry.versionNumber?.split('+').pop() === ctx.gameVersion) return null
+  if (entry.versionId && !isCurseforgeId(entry.projectId ?? '') && (await getVersion(entry.versionId)).game_versions.includes(ctx.gameVersion)) return null
+
+  await installOne(ctx, index, FABRIC_API_PROJECT, 'mod', false, null, new Set())
+  const updated = Object.values(index).find((e) => e.projectId === FABRIC_API_PROJECT)
+  if (updated) updated.auto = entry.auto
+  await writeIndex(ctx.gameDir, index)
+  return updated?.versionNumber ?? null
 }
 
 export async function setContentEnabled(profileId: string, type: ContentType, fileName: string, enabled: boolean): Promise<void> {

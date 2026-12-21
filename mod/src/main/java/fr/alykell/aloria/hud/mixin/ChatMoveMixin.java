@@ -36,7 +36,7 @@ public class ChatMoveMixin {
 	//$$ 	GameElements.begin(graphics, "chat");
 	//$$ }
 	//$$
-	//$$ @Inject(method = "render", at = @At("TAIL"))
+	//$$ @Inject(method = "render", at = @At("RETURN"))
 	//$$ private void aloriahud$restoreChat(CallbackInfo ci, @Local(argsOnly = true) GuiGraphics graphics) {
 	//$$ 	GameElements.end(graphics);
 	//$$ }

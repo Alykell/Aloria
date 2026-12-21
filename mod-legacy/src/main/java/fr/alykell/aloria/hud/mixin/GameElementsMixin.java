@@ -15,7 +15,7 @@ public class GameElementsMixin {
 		GameElements.begin("scoreboard");
 	}
 
-	@Inject(method = "renderScoreboardObjective", at = @At("TAIL"))
+	@Inject(method = "renderScoreboardObjective", at = @At("RETURN"))
 	private void aloriahud$restoreSidebar(CallbackInfo ci) {
 		GameElements.end();
 	}
@@ -25,7 +25,7 @@ public class GameElementsMixin {
 		GameElements.begin("bossbar");
 	}
 
-	@Inject(method = "renderBossBar", at = @At("TAIL"))
+	@Inject(method = "renderBossBar", at = @At("RETURN"))
 	private void aloriahud$restoreBossBar(CallbackInfo ci) {
 		GameElements.end();
 	}

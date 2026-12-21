@@ -21,7 +21,7 @@ public class ScoreboardMixin {
 		GameElements.begin(graphics, "scoreboard");
 	}
 
-	@Inject(method = "displayScoreboardSidebar", at = @At("TAIL"))
+	@Inject(method = "displayScoreboardSidebar", at = @At("RETURN"))
 	private void aloriahud$restoreSidebar(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
 		GameElements.end(graphics);
 	}

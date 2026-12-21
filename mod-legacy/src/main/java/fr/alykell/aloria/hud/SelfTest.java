@@ -176,6 +176,21 @@ public final class SelfTest {
 			return;
 		}
 
+		// Le monde de test garde l'état de la fois d'avant : un joueur mort ou attaqué la nuit fausse les captures et les touches
+		add("joueur en vie", 0, () -> {
+			if (mc.player.getHealth() <= 0) mc.player.requestRespawn();
+			return true;
+		});
+		add("joueur à l'abri, en plein jour", 20, () -> {
+			server(mc, (world, player) -> {
+				player.abilities.invulnerable = true;
+				player.setHealth(player.getMaxHealth());
+				player.extinguish();
+				world.setTimeOfDay(6000);
+			});
+			return true;
+		});
+		add("joueur soigné", 10, () -> check("le joueur du test est en vie (" + mc.player.getHealth() + ")", mc.player.getHealth() > 0));
 		add("premier lancement : seul FPS actif", 0, () -> {
 			mc.setScreen(null);
 			boolean onlyFps = true;
@@ -193,6 +208,15 @@ public final class SelfTest {
 				player.addStatusEffect(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 20 * 300));
 			});
 			return true;
+		});
+		// Une transformation oubliée (ex. chat vide) s'ajoute à chaque image et finit par décaler tout le HUD
+		add("dessin équilibré, chat vide", 40, () -> {
+			mc.inGameHud.getChatHud().clear();
+			return true;
+		});
+		add("dessin équilibré", 0, () -> {
+			int depth = org.lwjgl.opengl.GL11.glGetInteger(org.lwjgl.opengl.GL11.GL_MODELVIEW_STACK_DEPTH);
+			return check("aucune transformation oubliée avec le chat vide (" + depth + ")", depth <= 4);
 		});
 		add("capture HUD complet", 20, () -> screenshot(mc, "01-hud-complet"));
 		add("ouvrir le menu", 2, () -> {
