@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "lghud-espion",
+	"version": "1.0.0",
+	"name": "LG-HUD (espion)",
+	"description": "Outil de développement de LG-HUD, à ne pas distribuer : /lgespion note tout ce que Lostgard envoie, chat compris.",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"fr.alykell.lghud.espion.SpyMod"
+		]
+	},
+	"depends": {
+		"lghud": "*"
+	},
+	"mixins": [
+		"lghud-espion.mixins.json"
+	]
+}

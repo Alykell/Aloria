@@ -34,7 +34,7 @@ public final class Options {
 
 	void save() {
 		try {
-			Files.createDirectories(Spy.folder());
+			Files.createDirectories(LgHud.folder());
 			Files.writeString(file(), GSON.toJson(this), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			LgHud.LOGGER.warn("Réglages : enregistrement impossible", e);
@@ -42,6 +42,6 @@ public final class Options {
 	}
 
 	private static Path file() {
-		return Spy.folder().resolve("options.json");
+		return LgHud.folder().resolve("options.json");
 	}
 }

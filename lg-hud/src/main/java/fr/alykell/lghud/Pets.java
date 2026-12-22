@@ -210,7 +210,7 @@ public final class Pets {
 	}
 
 	private static Path file(Minecraft mc) {
-		return Spy.folder().resolve("familiers-" + mc.player.getUUID() + ".json");
+		return LgHud.folder().resolve("familiers-" + mc.player.getUUID() + ".json");
 	}
 
 	private static void save() {
@@ -224,7 +224,7 @@ public final class Pets {
 		json.addProperty("resting", resting);
 		json.addProperty("restEnd", restEnd);
 		try {
-			Files.createDirectories(Spy.folder());
+			Files.createDirectories(LgHud.folder());
 			Files.writeString(file(mc), json.toString(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			LgHud.LOGGER.warn("Familiers : enregistrement impossible", e);

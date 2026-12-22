@@ -1,14 +1,14 @@
-package fr.alykell.lghud;
+package fr.alykell.lghud.espion;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import fr.alykell.lghud.LgHud;
 import fr.alykell.lghud.mixin.BossOverlayAccessor;
-import fr.alykell.lghud.mixin.HudAccessor;
-import fr.alykell.lghud.mixin.TabAccessor;
-import net.fabricmc.loader.api.FabricLoader;
+import fr.alykell.lghud.espion.mixin.HudAccessor;
+import fr.alykell.lghud.espion.mixin.TabAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
@@ -66,10 +66,6 @@ public final class Spy {
 	private Spy() {
 	}
 
-	public static Path folder() {
-		return FabricLoader.getInstance().getGameDir().resolve("lg-hud");
-	}
-
 	static String toggle() {
 		enabled = !enabled;
 		if (!enabled) stop();
@@ -94,9 +90,9 @@ public final class Spy {
 		if (!enabled || mc.player == null || mc.level == null || !LgHud.onLostgard()) return false;
 		if (out != null) return true;
 		try {
-			Files.createDirectories(folder());
+			Files.createDirectories(LgHud.folder());
 			String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS"));
-			out = Files.newBufferedWriter(folder().resolve("espion-" + date + ".txt"), StandardCharsets.UTF_8);
+			out = Files.newBufferedWriter(LgHud.folder().resolve("espion-" + date + ".txt"), StandardCharsets.UTF_8);
 			written = 0;
 			mc.gui.hud.getChat().addClientSystemMessage(Component.literal("LG-HUD : espion actif (/lgespion pour l'arrêter)"));
 			return true;

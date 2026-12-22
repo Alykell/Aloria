@@ -148,7 +148,7 @@ public final class Boosters {
 	}
 
 	private static Path file(Minecraft mc) {
-		return Spy.folder().resolve("boosters-" + mc.player.getUUID() + ".json");
+		return LgHud.folder().resolve("boosters-" + mc.player.getUUID() + ".json");
 	}
 
 	static DynamicOps<JsonElement> ops(Minecraft mc) {
@@ -168,7 +168,7 @@ public final class Boosters {
 			json.add(id, booster);
 		}));
 		try {
-			Files.createDirectories(Spy.folder());
+			Files.createDirectories(LgHud.folder());
 			Files.writeString(file(mc), json.toString(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			LgHud.LOGGER.warn("Boosters : enregistrement impossible", e);

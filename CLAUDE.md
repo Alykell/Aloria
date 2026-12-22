@@ -83,7 +83,7 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
   Le texte flottant des expéditions ne donne que le **premier** retour, celui de la niniche le dernier ; les départs viennent du chat.
 - `OptionsScreen` : bouton LG-HUD ajouté dans `/options` et son sous-menu (`Options`, `options.json`), rien n'est envoyé au serveur ;
   `PackItems` : textures du pack (boutons, logo, Griffor pour la niniche), numéros relevés ou objet vu en jeu.
-- `Spy` (`/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
+- `Spy` (`src/espion`, mod à part jamais livré : `./gradlew espionJar` → `build/espion`, à mettre à côté de LG-HUD ; `/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
 - Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
   Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2` (+ `ALORIA_TEST_LGHUD_CAPTURE=<dossier>`).

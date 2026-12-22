@@ -1,4 +1,4 @@
-package fr.alykell.lghud.mixin;
+package fr.alykell.lghud.espion.mixin;
 
 import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;

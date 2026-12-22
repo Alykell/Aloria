@@ -1,6 +1,6 @@
 package fr.alykell.lghud.test;
 
-import fr.alykell.lghud.Spy;
+import fr.alykell.lghud.LgHud;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -54,7 +54,7 @@ public class SpyTest implements FabricClientGameTest {
 	}
 
 	private static String read() {
-		try (var files = Files.list(Spy.folder())) {
+		try (var files = Files.list(LgHud.folder())) {
 			Path latest = files.max(Comparator.comparing(Path::getFileName)).orElseThrow();
 			return Files.readString(latest);
 		} catch (IOException e) {

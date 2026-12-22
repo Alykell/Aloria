@@ -8,6 +8,21 @@ base {
 	archivesName = 'lg-hud'
 }
 
+// Espion (/lgespion) : outil de développement, dans son propre mod pour ne jamais être livré aux joueurs.
+// ./gradlew espionJar → build/espion (hors de build/libs, que la publication envoie)
+sourceSets {
+	espion {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+tasks.register('espionJar', Jar) {
+	from sourceSets.espion.output
+	archiveBaseName = 'espion-lg-hud'
+	destinationDirectory = layout.buildDirectory.dir('espion')
+}
+
 // ./gradlew runClientGameTest : ouvre un vrai jeu, crée un monde et vérifie le fichier de l'espion
 fabricApi {
 	configureTests {
@@ -19,7 +34,14 @@ fabricApi {
 	}
 }
 
+loom.mods {
+	'lghud-espion' {
+		sourceSet sourceSets.espion
+	}
+}
+
 dependencies {
+	gametestRuntimeOnly sourceSets.espion.output
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api}"

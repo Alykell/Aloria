@@ -167,7 +167,7 @@ public final class Egg {
 	}
 
 	private static Path file(Minecraft mc) {
-		return Spy.folder().resolve("oeuf-" + mc.player.getUUID() + ".json");
+		return LgHud.folder().resolve("oeuf-" + mc.player.getUUID() + ".json");
 	}
 
 	private static void save() {
@@ -181,7 +181,7 @@ public final class Egg {
 			JsonObject json = new JsonObject();
 			json.addProperty("end", end);
 			ItemStack.CODEC.encodeStart(Boosters.ops(mc), icon).ifSuccess(item -> json.add("icon", item));
-			Files.createDirectories(Spy.folder());
+			Files.createDirectories(LgHud.folder());
 			Files.writeString(file(mc), json.toString(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			LgHud.LOGGER.warn("Œuf : enregistrement impossible", e);
