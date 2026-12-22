@@ -4,10 +4,12 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { gameDirOf, getProfile } from '../profiles'
 import { resolveVersionId } from './versions'
+import { hudEnabled } from './aloriaHud'
 import { installContent, modrinthLoaders, setContentEnabled } from '../modrinth/content'
 import { getProject, getProjects, getVersions, listVersions, search, versionsByHash } from '../modrinth/api'
 import { cfFiles, cfFingerprint, cfModIdsByFingerprint, cfMods, modIdOf } from '../curseforge'
 import { bufferSource, fileSource, urlSource, zipEntries, zipRead, type ZipSource } from '../shared/zipPeek'
+import { hudAvailable } from '../../shared/aloriaHud'
 import type { Loader, MissingMod, ModCheck } from '../../shared/types'
 
 /**
@@ -250,6 +252,10 @@ export async function checkMods(profileId: string): Promise<ModCheck | null> {
   }
 
   const provided = new Set([...BUILT_IN[loader], ...enabled.flatMap((m) => m.meta.ids)])
+  // Aloria HUD, ignoré ci-dessus : présent au lancement pour les mods qui en dépendent (LG-HUD)
+  if (enabled.some((m) => m.meta.needs.includes('aloriahud')) && hudEnabled(profile) && hudAvailable(loader, await resolveVersionId(profile.versionId))) {
+    provided.add('aloriahud')
+  }
   const titleOf = (m: { fileName: string; meta: JarMeta }) => index[m.fileName]?.title ?? m.meta.name ?? m.fileName
   const needed = new Map<string, { fileName: string; title: string }[]>()
   for (const mod of enabled) {

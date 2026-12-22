@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "lghud",
+	"version": "${version}",
+	"name": "LG-HUD",
+	"description": "Modules d'Aloria HUD pour le serveur Lostgard (play.lostgard.fr).",
+	"authors": [
+		"Alykell"
+	],
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"fr.alykell.lghud.LgHud"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~${minecraft}",
+		"java": ">=25",
+		"fabric-api": "*",
+		"aloriahud": "*"
+	},
+	"mixins": [
+		"lghud.mixins.json"
+	]
+}

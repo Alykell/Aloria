@@ -814,6 +814,27 @@ app.whenReady().then(() => {
           }
           continue
         }
+        // « lghud:26.2 » : LG-HUD demande Aloria HUD, fourni par le launcher seulement s'il est activé dans le profil
+        if (loader === ('lghud' as string)) {
+          const profile = createProfile({ name: 'Test LG-HUD', icon: '🧪', versionId, loader: 'fabric', loaderVersion: null, ramMb: null })
+          try {
+            const { copyFile, mkdir, readdir } = await import('node:fs/promises')
+            const libs = join(app.getAppPath(), 'lg-hud', 'build', 'libs')
+            const jar = (await readdir(libs)).find((f) => f.endsWith(`+${versionId}.jar`))!
+            const mods = join(gameDirOf(profile.id), 'mods')
+            await mkdir(mods, { recursive: true })
+            await copyFile(join(libs, jar), join(mods, jar))
+            const missing = async () => (await checkMods(profile.id))?.missing.map((m) => m.id) ?? []
+            const on = await missing()
+            updateProfile(profile.id, { aloriaHud: false })
+            const off = await missing()
+            log(spec, 'HUD activé :', on.join(), '| désactivé :', off.join(), !on.includes('aloriahud') && off.includes('aloriahud') ? 'OK' : 'ÉCHEC')
+          } catch (err) {
+            log(spec, 'erreur', err)
+          }
+          await deleteProfile(profile.id, true)
+          continue
+        }
         try {
           const profile = createProfile({ name: `Test mods ${loader}`, icon: '🧪', versionId, loader, loaderVersion: null, ramMb: null })
           await installContent(profile.id, 'rei', 'mod')

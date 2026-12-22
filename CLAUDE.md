@@ -67,6 +67,16 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
 - Forge remplace le HUD du jeu par `GuiIngameForge` ; Mixin 0.7 n'injecte dans un constructeur qu'au `RETURN`.
 - Auto-test : profil `selftest189forge` (OptiFine M5 dans ses mods, pour vérifier la compatibilité) ; `selftest1122forge` = Forge seul.
 
+## LG-HUD (`lg-hud/`, serveur Lostgard)
+- Mod à part, 26.2 seulement, dépend d'Aloria HUD (jar de `mod/build/libs` : construire `mod` en 26.2 avant) ; actif sur `*.lostgard.fr`.
+  Pas distribué ni construit par la CI. Le launcher recopie son propre `aloria-hud.jar` à chaque lancement : toute nouveauté
+  d'Aloria HUD dont LG-HUD a besoin doit d'abord être publiée.
+- `Boosters` : boosters de `/boosters` dans le module Effets (`EffectsModule.addSource`), par identifiant ItemsAdder ; départ par le
+  message du chat, recalage par le menu, heures de fin dans `<profil>/lg-hud/boosters-<uuid>.json` (le temps s'écoule hors ligne).
+- `Spy` (`/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
+- Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
+  Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2`.
+
 ## Forge dans le launcher
 - `src/main/game/forge.ts` : jusqu'à la 1.12.2, JSON de version + jar de Forge extrait de l'installeur ; à partir de la
   1.13, installeur récent exécuté par `processors.ts` (comme NeoForge). Id `forge-<version maven>`. Proposé en premier

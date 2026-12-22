@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "fr.alykell.lghud.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BossOverlayAccessor",
+		"HudAccessor",
+		"TabAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "lghud-test",
+	"version": "1.0.0",
+	"name": "LG-HUD (tests)",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"fr.alykell.lghud.test.SpyTest",
+			"fr.alykell.lghud.test.BoostersTest"
+		]
+	},
+	"depends": {
+		"lghud": "*"
+	}
+}

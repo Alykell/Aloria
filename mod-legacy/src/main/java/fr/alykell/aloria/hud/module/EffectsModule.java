@@ -18,6 +18,8 @@ import java.util.List;
 public final class EffectsModule extends HudModule {
 	private static final Identifier INVENTORY = new Identifier("textures/gui/container/inventory.png");
 	private static final String[] ROMAN = {"", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"};
+	/** Au-delà d'un jour : effet sans fin posé par un serveur (vision nocturne permanente…), affiché ∞ */
+	private static final int ENDLESS = 24 * 3600 * 20;
 	private static final int PAD = 4;
 	private static final int ICON = 18;
 	private static final int ROW = 22;
@@ -59,7 +61,7 @@ public final class EffectsModule extends HudModule {
 	}
 
 	private static String duration(StatusEffectInstance effect) {
-		if (effect.isPermanent()) return "∞";
+		if (effect.isPermanent() || effect.getDuration() > ENDLESS) return "∞";
 		int seconds = effect.getDuration() / 20;
 		return String.format("%d:%02d", seconds / 60, seconds % 60);
 	}

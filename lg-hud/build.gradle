@@ -1,0 +1,44 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+
+base {
+	archivesName = 'lg-hud'
+}
+
+// ./gradlew runClientGameTest : ouvre un vrai jeu, crée un monde et vérifie le fichier de l'espion
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'lghud-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api}"
+	implementation files("../mod/build/libs/aloria-hud-${project.aloria_hud}.jar")
+}
+
+processResources {
+	def props = [version: project.version, minecraft: project.minecraft_version]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+loom.runs.configureEach {
+	if (it.name == 'clientGameTest') it.vmArgs '-Dlghud.partout=true', '-Dlghud.espion=true'
+}
