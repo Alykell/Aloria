@@ -171,7 +171,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # « [en attente] » dans le commit de version : tout est construit mais reste en brouillon.
+      # Pour publier ensuite : relancer ce job seul (gh run rerun --job <id>), c'est alors la 2e tentative
+      - name: Publier maintenant ?
+        id: go
+        shell: bash
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ] && git log -1 --format=%B | grep -qF "[en attente]"; then
+            echo "Version gardée en brouillon"
+            echo "now=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "now=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publier la release
+        if: steps.go.outputs.now == 'true'
         run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -181,6 +195,7 @@ jobs:
       # joueurs), sinon son titre « vX.Y.Z : nouveautés, séparées par des virgules » (hors parenthèses). Pas d'annonce
       # si le message contient « [sans annonce] ».
       - name: Annoncer la mise à jour sur Discord
+        if: steps.go.outputs.now == 'true'
         shell: bash
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
