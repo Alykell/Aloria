@@ -1,32 +1,39 @@
 import { app } from 'electron'
 import { existsSync } from 'node:fs'
 import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { installContent, listInstalled } from '../modrinth/content'
 import { isLegacyFabric } from './fabric'
 import { sharedDir } from '../shared/presets'
 import { paths } from './paths'
-import { hudAvailable, hudVersionsLabel } from '../../shared/aloriaHud'
-import type { Profile } from '../../shared/types'
+import { ALORIA_HUD_FORGE_VERSIONS, ALORIA_HUD_MC_VERSIONS, LG_HUD_MC_VERSIONS, hudAvailable, hudVersionsLabel, lgHudAvailable } from '../../shared/aloriaHud'
+import type { AloriaMod, Profile } from '../../shared/types'
+import { gameDirOf, getProfile, updateProfile } from '../profiles'
+import { resolveVersionId } from './versions'
 import { tm } from '../i18n'
 
 const FABRIC_API = 'P7dR8mSH'
 const JAR_NAME = 'aloria-hud.jar'
+const LG_JAR_NAME = 'lg-hud.jar'
+/** Mods livrés avec le launcher : gérés par le profil, ni listés dans la Bibliothèque ni vérifiés avant le lancement */
+export const isManagedJar = (fileName: string) => fileName === JAR_NAME || fileName === LG_JAR_NAME
 
 /**
  * Jar du mod pour cette version du jeu (aloria-hud-<version>+<minecraft>.jar). Il est livré avec le launcher ;
  * en développement on prend celui que Gradle vient de construire.
  */
-export async function bundledJar(gameVersion: string, forge: boolean): Promise<string | null> {
-  // En développement : mod moderne (mod/), mod 1.8.9 (mod-legacy/) et sa version Forge (mod-forge/) construits par Gradle
+export const bundledJar = (gameVersion: string, forge: boolean) => findJar('aloria-hud-', gameVersion, forge)
+
+async function findJar(prefix: 'aloria-hud-' | 'lg-hud-', gameVersion: string, forge: boolean): Promise<string | null> {
+  // En développement : mod moderne (mod/), mod 1.8.9 (mod-legacy/) et sa version Forge (mod-forge/) et LG-HUD (lg-hud/) construits par Gradle
   const dirs = app.isPackaged
     ? [join(process.resourcesPath, 'mods')]
-    : ['mod', 'mod-legacy', 'mod-forge'].map((d) => join(app.getAppPath(), d, 'build', 'libs'))
+    : ['mod', 'mod-legacy', 'mod-forge', 'lg-hud'].map((d) => join(app.getAppPath(), d, 'build', 'libs'))
   // aloria-hud-0.1.0+1.8.9.jar (Fabric) ou aloria-hud-0.1.0+1.8.9-forge.jar
   const suffix = `+${gameVersion}${forge ? '-forge' : ''}.jar`
   for (const dir of dirs) {
     if (!existsSync(dir)) continue
-    const jar = (await readdir(dir)).find((f) => f.startsWith('aloria-hud-') && f.endsWith(suffix))
+    const jar = (await readdir(dir)).find((f) => f.startsWith(prefix) && f.endsWith(suffix))
     if (jar) return join(dir, jar)
   }
   return null
@@ -73,6 +80,59 @@ export async function syncAloriaHud(profile: Profile, gameVersion: string, gameD
   const installed = await listInstalled(profile.id)
   if (!installed.some((i) => i.projectId === FABRIC_API || i.modrinthId === FABRIC_API)) await installContent(profile.id, FABRIC_API, 'mod')
   return null
+}
+
+/**
+ * LG-HUD ajouté à la main (lg-hud-0.1.0+26.2.jar) : le launcher le prend en charge. Le fichier est retiré, et sa propre
+ * copie, toujours à jour, est mise au lancement. Un profil où le mod n'existe pas n'est pas touché.
+ */
+export async function adoptLgHud(profileId: string): Promise<void> {
+  const profile = getProfile(profileId)
+  const dir = join(gameDirOf(profileId), 'mods')
+  if (profile.loader !== 'fabric' || !existsSync(dir)) return
+  const manual = (await readdir(dir)).filter((f) => /^lg-hud-.*\.jar$/.test(f))
+  if (manual.length === 0) return
+  const gameVersion = await resolveVersionId(profile.versionId)
+  if (!lgHudAvailable(profile.loader, gameVersion) || !(await findJar('lg-hud-', gameVersion, false))) return
+  for (const f of manual) await rm(join(dir, f), { force: true })
+  updateProfile(profileId, { lgHud: true })
+}
+
+/** Met LG-HUD dans le profil ou l'en retire. Sans Aloria HUD, dont il dépend, il n'est pas chargé : le jeu refuserait de démarrer. */
+export async function syncLgHud(profileId: string, gameVersion: string, gameDir: string): Promise<void> {
+  await adoptLgHud(profileId)
+  const profile = getProfile(profileId)
+  const target = join(gameDir, 'mods', LG_JAR_NAME)
+  const wanted = profile.lgHud === true && lgHudAvailable(profile.loader, gameVersion) && existsSync(join(gameDir, 'mods', JAR_NAME))
+  const jar = wanted ? await findJar('lg-hud-', gameVersion, false) : null
+  if (jar) await copyFile(jar, target)
+  else await rm(target, { force: true })
+}
+
+/** Les mods d'Aloria pour ce profil (onglet « Mods par Aloria » de la Bibliothèque) */
+export async function aloriaMods(profileId: string): Promise<AloriaMod[]> {
+  await adoptLgHud(profileId)
+  const profile = getProfile(profileId)
+  const gameVersion = await resolveVersionId(profile.versionId)
+  const forge = profile.loader === 'forge'
+  // aloria-hud-0.1.0+26.2.jar → 0.1.0
+  const version = async (prefix: 'aloria-hud-' | 'lg-hud-', available: boolean) => {
+    const jar = available ? await findJar(prefix, gameVersion, forge) : null
+    return jar ? basename(jar).slice(prefix.length).split('+')[0] : null
+  }
+  const hud = hudAvailable(profile.loader, gameVersion)
+  const lg = lgHudAvailable(profile.loader, gameVersion)
+  return [
+    {
+      id: 'aloriaHud',
+      title: 'Aloria HUD',
+      version: await version('aloria-hud-', hud),
+      available: hud,
+      gameVersions: forge ? ALORIA_HUD_FORGE_VERSIONS : ALORIA_HUD_MC_VERSIONS,
+      enabled: hudEnabled(profile)
+    },
+    { id: 'lgHud', title: 'LG-HUD', version: await version('lg-hud-', lg), available: lg, gameVersions: LG_HUD_MC_VERSIONS, enabled: profile.lgHud === true }
+  ]
 }
 
 /** Réglages du HUD (modules, disposition, couleurs, écran Visuel) communs à tous les profils */

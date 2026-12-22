@@ -8,6 +8,7 @@ import { createDatapack, deleteDatapack, exportDatapack, installDatapack, listDa
 import { gameData } from './gameData'
 import { createPack, deletePack, installPack, listPacks, packVanilla, renamePack, savePackImage, setPackScale } from './packs'
 import { cancelLaunch, getStatus, isGameRunning, listVersions, play, stopGame } from './game/controller'
+import { aloriaMods } from './game/aloriaHud'
 import { checkMods, fixMods } from './game/modCheck'
 import { backupWorld, deleteWorldBackup, listWorldBackups, openWorldBackups, restoreWorld } from './worldBackups'
 import { bedrockAlive, bedrockInfo, bedrockStatus, isBedrockRunning, playBedrock } from './bedrock/game'
@@ -335,6 +336,7 @@ ipcMain.handle('presets:delete', (_e, id: string) => wrap(() => deletePreset(id)
 ipcMain.handle('presets:update', (_e, id: string, patch: Record<string, string | null>) => updatePresetOptions(id, patch))
 
 ipcMain.handle('library:search', (_e, q: SearchQuery) => wrap(() => searchContent(q)))
+ipcMain.handle('library:aloriaMods', (_e, profileId: string) => wrap(() => aloriaMods(profileId)))
 ipcMain.handle('library:installed', (_e, profileId: string) => wrap(() => listInstalled(profileId)))
 ipcMain.handle('library:install', (_e, profileId: string, projectId: string, type: ContentType) =>
   wrap(() => installContent(profileId, projectId, type))
@@ -814,21 +816,73 @@ app.whenReady().then(() => {
           }
           continue
         }
-        // « lghud:26.2 » : LG-HUD demande Aloria HUD, fourni par le launcher seulement s'il est activé dans le profil
+        // « lghud:26.2 » : LG-HUD ajouté à la main est pris en charge (sans alerte ni doublon), mis avec Aloria HUD, et retiré
+        // sans lui ou dans une autre version. ALORIA_TEST_LGHUD_CAPTURE=<dossier> : captures de l'onglet « Mods par Aloria »
         if (loader === ('lghud' as string)) {
           const profile = createProfile({ name: 'Test LG-HUD', icon: '🧪', versionId, loader: 'fabric', loaderVersion: null, ramMb: null })
           try {
-            const { copyFile, mkdir, readdir } = await import('node:fs/promises')
+            const { copyFile, mkdir, readdir, writeFile } = await import('node:fs/promises')
+            const { syncAloriaHud, syncLgHud } = await import('./game/aloriaHud')
             const libs = join(app.getAppPath(), 'lg-hud', 'build', 'libs')
             const jar = (await readdir(libs)).find((f) => f.endsWith(`+${versionId}.jar`))!
-            const mods = join(gameDirOf(profile.id), 'mods')
+            const dir = gameDirOf(profile.id)
+            const mods = join(dir, 'mods')
+            const expect = (step: string, ok: boolean, detail: unknown) => log(spec, step, ':', JSON.stringify(detail), ok ? 'OK' : 'ÉCHEC')
+            const sync = async (version: string) => {
+              await syncAloriaHud(getProfile(profile.id), version, dir)
+              await syncLgHud(profile.id, version, dir)
+              return (await readdir(mods)).filter((f) => /hud/.test(f)).sort()
+            }
+            expect('profil neuf', (await aloriaMods(profile.id)).map((m) => m.enabled).join() === 'true,false', await aloriaMods(profile.id))
             await mkdir(mods, { recursive: true })
             await copyFile(join(libs, jar), join(mods, jar))
-            const missing = async () => (await checkMods(profile.id))?.missing.map((m) => m.id) ?? []
-            const on = await missing()
+            const check = await checkMods(profile.id)
+            expect('ajouté à la main', check === null && getProfile(profile.id).lgHud === true, check)
+            let files = await sync(versionId)
+            expect('lancement', files.join() === 'aloria-hud.jar,lg-hud.jar' && (await checkMods(profile.id)) === null, files)
+            expect('caché des mods installés', !(await listInstalled(profile.id)).some((m) => /hud/.test(m.fileName)), (await listInstalled(profile.id)).map((m) => m.title))
             updateProfile(profile.id, { aloriaHud: false })
-            const off = await missing()
-            log(spec, 'HUD activé :', on.join(), '| désactivé :', off.join(), !on.includes('aloriahud') && off.includes('aloriahud') ? 'OK' : 'ÉCHEC')
+            files = await sync(versionId)
+            expect('sans Aloria HUD', files.length === 0 && (await checkMods(profile.id)) === null, files)
+            updateProfile(profile.id, { aloriaHud: true })
+            files = await sync('1.21.8')
+            expect('autre version', files.join() === 'aloria-hud.jar', files)
+            updateProfile(profile.id, { lgHud: false })
+            files = await sync(versionId)
+            expect('retiré', files.join() === 'aloria-hud.jar', files)
+            const captures = process.env.ALORIA_TEST_LGHUD_CAPTURE
+            if (captures) {
+              await mkdir(captures, { recursive: true })
+              win.webContents.setBackgroundThrottling(false)
+              const lang = getSettings().language ?? 'fr'
+              const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+              const click = (label: string, scope = 'button') =>
+                win.webContents.executeJavaScript(`[...document.querySelectorAll(${JSON.stringify(scope)})].filter((b) => b.textContent.includes(${JSON.stringify(label)})).at(-1)?.click()`)
+              const snap = async (name: string) => {
+                win.webContents.invalidate()
+                await wait(500)
+                await writeFile(join(captures, name), (await win.webContents.capturePage()).toPNG())
+              }
+              win.webContents.reload()
+              await wait(3000)
+              await click(translate(lang, 'nav.library'))
+              await wait(1000)
+              await click(translate(lang, 'library.tabAloria'))
+              await wait(1000)
+              await snap('proposes.png')
+              await click(translate(lang, 'library.install'), '.result button')
+              await wait(1000)
+              expect('bouton Installer', getProfile(profile.id).lgHud === true, getProfile(profile.id))
+              await snap('installe.png')
+              updateProfile(profile.id, { versionId: '1.21.8' })
+              win.webContents.reload()
+              await wait(3000)
+              await click(translate(lang, 'nav.library'))
+              await wait(1000)
+              await click(translate(lang, 'library.tabAloria'))
+              await wait(1000)
+              await snap('autre-version.png')
+            }
           } catch (err) {
             log(spec, 'erreur', err)
           }

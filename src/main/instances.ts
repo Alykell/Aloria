@@ -26,6 +26,7 @@ function portable(p: Profile): ProfileInput {
     loaderVersion: p.loaderVersion,
     ramMb: p.ramMb,
     aloriaHud: p.aloriaHud,
+    lgHud: p.lgHud,
     shareServers: p.shareServers,
     playWithFriends: p.playWithFriends,
     modpack: p.modpack

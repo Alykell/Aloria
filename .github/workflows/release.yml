@@ -78,6 +78,12 @@ jobs:
         shell: cmd
         run: gradlew.bat build --no-daemon
 
+      # LG-HUD (serveur Lostgard) : dépend du jar d'Aloria HUD 26.2 construit plus haut ; ses tests ouvrent un jeu, donc pas ici
+      - name: Construire LG-HUD
+        working-directory: lg-hud
+        shell: cmd
+        run: gradlew.bat assemble --no-daemon
+
       - run: npm ci
 
       - run: npm run typecheck
@@ -122,6 +128,7 @@ jobs:
             mod/build/libs/aloria-hud-*.jar
             mod-legacy/build/libs/aloria-hud-*.jar
             mod-forge/build/libs/aloria-hud-*.jar
+            lg-hud/build/libs/lg-hud-*.jar
           if-no-files-found: error
 
   # Linux : AppImage (mis à jour par electron-updater, latest-linux.yml) et .deb, déposés dans le même brouillon

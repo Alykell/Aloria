@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { gameDirOf, getProfile } from '../profiles'
 import { resolveVersionId } from './versions'
-import { hudEnabled } from './aloriaHud'
+import { adoptLgHud, hudEnabled, isManagedJar } from './aloriaHud'
 import { installContent, modrinthLoaders, setContentEnabled } from '../modrinth/content'
 import { getProject, getProjects, getVersions, listVersions, search, versionsByHash } from '../modrinth/api'
 import { cfFiles, cfFingerprint, cfModIdsByFingerprint, cfMods, modIdOf } from '../curseforge'
@@ -232,6 +232,7 @@ export async function checkMods(profileId: string): Promise<ModCheck | null> {
   if (loader === 'vanilla') return null
   const dir = join(gameDirOf(profile.id), 'mods')
   if (!existsSync(dir)) return null
+  await adoptLgHud(profile.id)
 
   let index: Record<string, Indexed> = {}
   try {
@@ -245,14 +246,14 @@ export async function checkMods(profileId: string): Promise<ModCheck | null> {
   for (const entry of await readdir(dir)) {
     const off = entry.endsWith(DISABLED)
     const fileName = off ? entry.slice(0, -DISABLED.length) : entry
-    // Le mod du launcher est remis (avec Fabric API) au lancement : ses besoins sont déjà couverts
-    if (!fileName.endsWith('.jar') || fileName === 'aloria-hud.jar') continue
+    // Les mods du launcher sont remis (avec Fabric API) au lancement : leurs besoins sont déjà couverts
+    if (!fileName.endsWith('.jar') || isManagedJar(fileName)) continue
     const meta = await jarMeta(join(dir, entry), loader)
     if (meta) (off ? disabled : enabled).push({ fileName, meta })
   }
 
   const provided = new Set([...BUILT_IN[loader], ...enabled.flatMap((m) => m.meta.ids)])
-  // Aloria HUD, ignoré ci-dessus : présent au lancement pour les mods qui en dépendent (LG-HUD)
+  // Aloria HUD, ignoré ci-dessus : présent au lancement pour les mods qui en dépendent
   if (enabled.some((m) => m.meta.needs.includes('aloriahud')) && hudEnabled(profile) && hudAvailable(loader, await resolveVersionId(profile.versionId))) {
     provided.add('aloriahud')
   }

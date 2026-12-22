@@ -249,6 +249,8 @@ export default function ProfileEditor({ profile, showSnapshots, defaultRamMb, ma
           </small>
         )}
 
+        {form.lgHud && form.aloriaHud === false && <small className="warning">{t('aloriaMods.needsHud')}</small>}
+
         {gameVersion && e4mcSupported(form.loader, gameVersion) && (
           <label className="toggle-line">
             <input

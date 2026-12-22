@@ -370,6 +370,8 @@ export interface ProfileInput {
   ramMb: number | null
   /** Mod Aloria HUD dans les profils Fabric (absent = activé) */
   aloriaHud?: boolean
+  /** LG-HUD, le mod d'Aloria pour le serveur Lostgard (absent = non) ; demande Aloria HUD */
+  lgHud?: boolean
   /** Liste de serveurs commune à tous les profils (absent = oui) */
   shareServers?: boolean
   /** Jouer avec des amis : e4mc rend le monde ouvert en LAN joignable par internet (absent = non, false = retiré) */
@@ -378,6 +380,19 @@ export interface ProfileInput {
   settingsPreset?: string | null
   /** Modpack d'origine du profil (Modrinth, CurseForge ou fichier) ; projectId « cf:<id> » pour CurseForge, versionId = id du fichier */
   modpack?: { name: string; versionNumber: string; projectId?: string; versionId?: string }
+}
+
+/** Mod fait par Aloria, livré avec le launcher et remis à jour à chaque lancement (onglet « Mods par Aloria ») */
+export interface AloriaMod {
+  id: 'aloriaHud' | 'lgHud'
+  title: string
+  /** Version livrée avec le launcher pour ce profil, null si le mod n'y existe pas */
+  version: string | null
+  /** Le mod existe pour le chargeur et la version de Minecraft du profil */
+  available: boolean
+  /** Versions de Minecraft où il existe */
+  gameVersions: string[]
+  enabled: boolean
 }
 
 /** Jeu de réglages du jeu partagé entre profils (format options.txt moderne) */

@@ -9,7 +9,7 @@ import { readableLog } from './gameConsole'
 import { addPlayTime, gameDirOf, getProfile, markPlayed } from '../profiles'
 import { cosmeticsHeartbeat } from '../cosmetics'
 import { getSettings } from '../settings'
-import { HUD_MIN_FABRIC_LOADER, hudEnabled, hudJvmArgs, olderThan, syncAloriaHud } from './aloriaHud'
+import { HUD_MIN_FABRIC_LOADER, hudEnabled, hudJvmArgs, olderThan, syncAloriaHud, syncLgHud } from './aloriaHud'
 import { refreshFabricApi } from '../modrinth/content'
 import { syncFriends } from './friends'
 import { syncDatapacks, watchDatapacks } from './datapacks'
@@ -199,6 +199,7 @@ export async function play(sender: WebContents, profileId: string, join?: JoinTa
       setStatus({ state: 'preparing', label: tm('status.hud') })
       const warning = await syncAloriaHud(profile, gameVersion, gameDir)
       if (warning) console.warn('[aloria-hud]', warning)
+      await syncLgHud(profile.id, gameVersion, gameDir)
       // Le jeu a changé de version : sans internet, on lance quand même avec les mods en place
       const fabricApi = await refreshFabricApi(profile.id).catch((e) => console.warn('[fabric-api]', e))
       if (fabricApi) console.log('[fabric-api]', `mise à jour pour ${gameVersion} : ${fabricApi}`)

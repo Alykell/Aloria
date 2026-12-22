@@ -69,15 +69,17 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
 
 ## LG-HUD (`lg-hud/`, serveur Lostgard)
 - Mod à part, 26.2 seulement, dépend d'Aloria HUD (jar de `mod/build/libs` : construire `mod` en 26.2 avant) ; actif sur `*.lostgard.fr`.
-  Pas distribué ni construit par la CI. Le launcher recopie son propre `aloria-hud.jar` à chaque lancement : toute nouveauté
-  d'Aloria HUD dont LG-HUD a besoin doit d'abord être publiée.
+  Construit par la CI (`assemble`) et livré dans `resources/mods` comme Aloria HUD. Onglet « Mods par Aloria » de la Bibliothèque
+  (`AloriaMods.tsx`, `aloriaMods()` de `src/main/game/aloriaHud.ts`), réglage `Profile.lgHud`, recopié en `lg-hud.jar` à chaque lancement,
+  seulement avec Aloria HUD. Un `lg-hud-*.jar` mis à la main est retiré et pris en charge (`adoptLgHud`) : pour essayer une version non
+  publiée avec le launcher installé, remplacer le jar de `Programs/Aloria/resources/mods`. Nouvelle version de Minecraft : `LG_HUD_MC_VERSIONS`.
 - `Boosters` : boosters de `/boosters` dans le module Effets (`EffectsModule.addSource`), par identifiant ItemsAdder ; départ par le
   message du chat, recalage par le menu, heures de fin dans `<profil>/lg-hud/boosters-<uuid>.json` (le temps s'écoule hors ligne).
 - `Egg` (œuf dans l'inkubatar : chat, menu, texte flottant ; `oeuf-<uuid>.json`) et `EggBar` : case ajoutée au bout de la barre du haut
   (nom de boss bar MythicHUD, 4 couches centrées par des espaces négatifs), objet dessiné à la place de l'icône ; test avec de fausses polices.
 - `Spy` (`/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
-  Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2`.
+  Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2` (+ `ALORIA_TEST_LGHUD_CAPTURE=<dossier>`).
 
 ## Forge dans le launcher
 - `src/main/game/forge.ts` : jusqu'à la 1.12.2, JSON de version + jar de Forge extrait de l'installeur ; à partir de la

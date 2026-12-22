@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import AloriaMods from './AloriaMods'
 import InstalledList from './InstalledList'
 import ModpackDialog, { type ModpackTarget } from './ModpackDialog'
 import { describeProfile } from '../hooks/useVersions'
@@ -9,7 +10,7 @@ import { compactNumber, t } from '../i18n'
 import type { MessageKey } from '../../../shared/i18n'
 import { CATEGORIES, PAGE_SIZES } from '../../../shared/categories'
 
-type Tab = ContentType | 'modpack' | 'installed'
+type Tab = ContentType | 'modpack' | 'aloria' | 'installed'
 
 const TABS: { id: Tab; label: MessageKey }[] = [
   { id: 'mod', label: 'library.tabMods' },
@@ -17,6 +18,7 @@ const TABS: { id: Tab; label: MessageKey }[] = [
   { id: 'shader', label: 'library.tabShaders' },
   { id: 'datapack', label: 'library.tabDatapacks' },
   { id: 'modpack', label: 'library.tabModpacks' },
+  { id: 'aloria', label: 'library.tabAloria' },
   { id: 'installed', label: 'library.tabInstalled' }
 ]
 
@@ -135,7 +137,7 @@ export default function LibraryPage({ profiles, showModpacks, onError, onOpenPro
 
   const runSearch = useCallback(
     async (target: number) => {
-      if (!profile || tab === 'installed') return
+      if (!profile || tab === 'installed' || tab === 'aloria') return
       const id = ++requestId.current
       setLoading(true)
       setPage(target)
@@ -193,7 +195,7 @@ export default function LibraryPage({ profiles, showModpacks, onError, onOpenPro
 
   const install = async (hit: SearchHit) => {
     if (tab === 'modpack') return setModpack({ projectId: hit.projectId, title: hit.title, iconUrl: hit.iconUrl })
-    if (!profile || tab === 'installed') return
+    if (!profile || tab === 'installed' || tab === 'aloria') return
     setInstalling((s) => new Set(s).add(hit.projectId))
     const res = await window.aloria.library.install(profile.id, hit.projectId, tab)
     setInstalling((s) => {
@@ -293,6 +295,8 @@ export default function LibraryPage({ profiles, showModpacks, onError, onOpenPro
 
       {tab === 'installed' ? (
         <InstalledList profileId={profile.id} items={installed} datapacks={datapacks} onChanged={refreshInstalled} onError={onError} />
+      ) : tab === 'aloria' ? (
+        <AloriaMods profile={profile} profiles={profiles} onError={onError} />
       ) : needsLoader ? (
         <div className="notice">
           <strong>{t(tab === 'shader' ? 'library.shadersNeedLoader' : 'library.modsNeedLoader')}</strong>

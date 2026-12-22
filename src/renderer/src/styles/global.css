@@ -501,6 +501,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   user-select: text;
 }
 .search-bar input:focus { outline: 2px solid var(--lagoon); outline-offset: 1px; }
+/* 7 onglets sur une ligne ; ils passent à la ligne si la fenêtre est étroite */
+.library > .tabs { flex-wrap: wrap; }
+.library > .tabs button { white-space: nowrap; padding-left: 14px; padding-right: 14px; }
 .results { display: flex; flex-direction: column; gap: 10px; }
 .result { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius); background: var(--card); }
 .result > img, .result__noicon { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; object-fit: cover; }

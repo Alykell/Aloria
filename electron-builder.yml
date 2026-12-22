@@ -26,6 +26,11 @@ extraResources:
     to: mods
     filter:
       - aloria-hud-*.jar
+  # LG-HUD (serveur Lostgard), onglet « Mods par Aloria » de la Bibliothèque
+  - from: lg-hud/build/libs
+    to: mods
+    filter:
+      - lg-hud-*.jar
 win:
   target: nsis
   icon: resources/icon.png

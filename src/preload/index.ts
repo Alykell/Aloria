@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type {
   AddressProblem,
+  AloriaMod,
   BedrockImport,
   BedrockInfo,
   BedrockPack,
@@ -146,6 +147,8 @@ const api = {
   library: {
     search: (q: SearchQuery): Promise<Result<{ hits: SearchHit[]; total: number; gameVersion: string }>> =>
       ipcRenderer.invoke('library:search', q),
+    /** Mods faits par Aloria pour ce profil (Aloria HUD, LG-HUD) */
+    aloriaMods: (profileId: string): Promise<Result<AloriaMod[]>> => ipcRenderer.invoke('library:aloriaMods', profileId),
     installed: (profileId: string): Promise<Result<InstalledContent[]>> => ipcRenderer.invoke('library:installed', profileId),
     install: (profileId: string, projectId: string, type: ContentType): Promise<Result<void>> =>
       ipcRenderer.invoke('library:install', profileId, projectId, type),

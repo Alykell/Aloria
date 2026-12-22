@@ -12,6 +12,11 @@ export function hudAvailable(loader: string, gameVersion: string): boolean {
   return loader === 'fabric' && ALORIA_HUD_MC_VERSIONS.includes(gameVersion)
 }
 
+/** Versions de Minecraft de LG-HUD, le mod d'Aloria pour le serveur Lostgard (lg-hud/, Fabric seulement) */
+export const LG_HUD_MC_VERSIONS = ['26.2']
+
+export const lgHudAvailable = (loader: string, gameVersion: string): boolean => loader === 'fabric' && LG_HUD_MC_VERSIONS.includes(gameVersion)
+
 /** Versions proposées pour ce chargeur, en toutes lettres (« 1.8.9, 1.20.1… et 26.3 ») ; `and` est le « et » de la langue voulue */
 export function hudVersionsLabel(loader: string, and: string): string {
   if (loader === 'forge') return ALORIA_HUD_FORGE_VERSIONS.join(', ')
