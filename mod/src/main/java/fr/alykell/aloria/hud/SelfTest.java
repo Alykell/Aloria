@@ -238,6 +238,14 @@ public final class SelfTest {
 			addMenuSteps(mc);
 			return;
 		}
+		if (System.getProperty("aloriahud.selftest.mockup") != null) {
+			addMockupSteps(mc);
+			return;
+		}
+		if (System.getProperty("aloriahud.selftest.perf") != null) {
+			addPerfSteps(mc);
+			return;
+		}
 		if (System.getProperty("aloriahud.selftest.cosmetics") != null) {
 			addCosmeticsSteps(mc);
 			return;
@@ -340,9 +348,10 @@ public final class SelfTest {
 		add("opacité appliquée", 2, () -> check("le curseur d'opacité fonctionne (" + settings("fps").opacity + "%)", Math.abs(settings("fps").opacity - 50) <= 5));
 		add("retour à la grille", 2, () -> click(mc, "btn:" + Tr.tr("menu.back")));
 		add("onglet Général", 2, () -> click(mc, "tab:general"));
+		// Police du jeu par défaut ; la suivante est Nunito
 		add("police des menus", 3, () -> click(mc, "menufont:next"));
 		add("capture onglet Général", 5, () -> {
-			check("la police des menus change (" + AloriaHud.config().global().menuFont + ")", AloriaHud.config().global().menuFont.equals("inter"));
+			check("la police des menus change (" + AloriaHud.config().global().menuFont + ")", AloriaHud.config().global().menuFont.equals("nunito"));
 			return screenshot(mc, "05c-general");
 		});
 		add("couleur commune", 2, () -> click(mc, "sameTextColor"));
@@ -353,7 +362,7 @@ public final class SelfTest {
 			return click(mc, "btn:" + Tr.tr("general.applyFont"));
 		});
 		add("police à tous appliquée", 2, () -> check("« Appliquer la police à tous » ignore les modules au style indépendant",
-			settings("cps").font.equals("inter") && settings("fps").font.equals("poppins")));
+			settings("cps").font.equals("nunito") && settings("fps").font.equals("poppins")));
 		add("police des menus (retour)", 2, () -> click(mc, "menufont:prev"));
 		add("onglet Tous (fin)", 2, () -> click(mc, "tab:all"));
 		add("ouvrir la disposition", 3, () -> click(mc, "btn:" + Tr.tr("menu.layout")));
@@ -406,7 +415,10 @@ public final class SelfTest {
 			ModuleSettings s = settings("fps");
 			var b = HudRenderer.bounds(mc, AloriaHud.modules().get(0), s, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), true);
 			check("le point en bas à droite est choisi (" + s.anchor + ")", "br".equals(s.anchor));
-			check("changer de point ne déplace pas le module", anchorBefore != null && b.x() == anchorBefore.x() && b.y() == anchorBefore.y());
+			// Le nombre de FPS peut changer de largeur entre les deux mesures : seul ce changement de taille peut décaler le module
+			check("changer de point ne déplace pas le module", anchorBefore != null
+				&& Math.abs(b.x() - anchorBefore.x()) <= Math.abs(b.width() - anchorBefore.width())
+				&& Math.abs(b.y() - anchorBefore.y()) <= Math.abs(b.height() - anchorBefore.height()));
 			return screenshot(mc, "07b-point-ancrage");
 		});
 		add("ancrage remis en automatique", 3, () -> click(mc, "anchor:auto"));
@@ -917,6 +929,8 @@ public final class SelfTest {
 			command(mc, "scoreboard players set Royer aloria 9");
 			command(mc, "bossbar add aloria:test \"Test Aloria\"");
 			command(mc, "bossbar set aloria:test players @a");
+			command(mc, "say Bienvenue sur la partie test");
+			command(mc, "say Ceci est un vrai message du chat");
 			command(mc, "say Bonjour depuis l'auto-test");
 			return true;
 		});
@@ -1153,5 +1167,342 @@ public final class SelfTest {
 			AloriaHud.LOGGER.error("[selftest] ÉCHEC (exception) à l'étape " + step.name(), e);
 		}
 		if (!STEPS.isEmpty()) wait = STEPS.peek().delay();
+	}
+
+	// ---------------------------------------------------------------- captures de tous les menus (-Daloriahud.selftest.mockup=1)
+
+	private static int shotNumber;
+	private static int savedScale;
+	private static net.minecraft.client.tutorial.TutorialSteps savedTutorial;
+
+	private static void shot(Minecraft mc, String name) {
+		String file = String.format("%02d-%s", ++shotNumber, name);
+		// Attend la fin du fondu d'ouverture (le jeu peut tourner à 10 images par seconde pendant les captures)
+		add("capture " + file, 6, () -> mc.gui.screen() instanceof fr.alykell.aloria.hud.screen.AloriaScreen s && !s.settled()
+			? false : screenshot(mc, file));
+	}
+
+	/** Souris dans un coin : rien n'est survolé */
+	private static void away(Minecraft mc) {
+		add("souris à l'écart", 2, () -> {
+			moveTo(mc, 1, 1);
+			return true;
+		});
+	}
+
+	private static void menu(Minecraft mc, String category, String module) {
+		add("menu " + category, 3, () -> {
+			HudModule m = module == null ? null : AloriaHud.modules().stream().filter(x -> x.id().equals(module)).findFirst().orElseThrow();
+			mc.gui.setScreen(m == null ? new HudMenuScreen(null).category(category) : new HudMenuScreen(null, m));
+			return true;
+		});
+		away(mc);
+	}
+
+	private static void hover(Minecraft mc, java.util.function.Supplier<String> zone) {
+		add("survol", 4, () -> {
+			String id = zone.get();
+			lastMissing = id;
+			int[] c = mc.gui.screen() instanceof AloriaScreen screen ? screen.hitCenter(id) : null;
+			if (c == null) return false;
+			moveTo(mc, c[0], c[1]);
+			return true;
+		});
+	}
+
+	private static void scale(Minecraft mc, int scale) {
+		add("interface " + scale, 4, () -> {
+			mc.gui.setScreen(null);
+			mc.options.guiScale().set(scale);
+			//#if MC >= 260000
+			mc.resizeGui();
+			//#else
+			//$$ mc.resizeDisplay();
+			//#endif
+			return true;
+		});
+	}
+
+	private static void scrollDown(Minecraft mc) {
+		// Le défilement est borné par la hauteur connue au dernier dessin : attendre que le menu soit dessiné
+		add("menu dessiné", 20, () -> true);
+		add("défiler", 20, () -> {
+			if (mc.gui.screen() instanceof HudMenuScreen menu) menu.mouseScrolled(0, 0, 0, -60);
+			return true;
+		});
+	}
+
+	private static void search(Minecraft mc, String text) {
+		add("chercher " + text, 3, () -> {
+			for (var child : mc.gui.screen().children()) {
+				if (child instanceof net.minecraft.client.gui.components.EditBox box) {
+					box.setValue(text);
+					mc.gui.screen().setFocused(box);
+				}
+			}
+			return true;
+		});
+	}
+
+	private static void addMockupSteps(Minecraft mc) {
+		add("préparation", 0, () -> {
+			savedScale = mc.options.guiScale().get();
+			savedTutorial = mc.options.tutorialStep;
+			mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+			command(mc, "time set noon");
+			command(mc, "weather clear");
+			for (String id : new String[] {"fps", "coords", "keystrokes", "armor", "look", "gameclock", "scoreboard"}) settings(id).enabled = true;
+			for (int c : new int[] {0xFFFFD166, 0xFF7BE495, 0xFFFF9EC7, 0xFF5CC8E0}) AloriaHud.config().global().addRecentColor(c);
+			mc.player.setXRot(12f);
+			// Vrais éléments du jeu pour les aperçus : tableau des scores, barre de boss, messages
+			command(mc, "scoreboard objectives add aloriatest dummy \"Partie test\"");
+			command(mc, "scoreboard objectives setdisplay sidebar aloriatest");
+			command(mc, "scoreboard players set Alykell aloriatest 42");
+			command(mc, "scoreboard players set Royer aloriatest 17");
+			command(mc, "bossbar add aloria:test \"Vague 3\"");
+			command(mc, "bossbar set aloria:test color blue");
+			command(mc, "bossbar set aloria:test value 70");
+			command(mc, "bossbar set aloria:test players @a");
+			command(mc, "say Bienvenue sur la partie test");
+			command(mc, "say Ceci est un vrai message du chat");
+			return true;
+		});
+		add("plein écran", 40, () -> {
+			fullscreen(mc, true);
+			return true;
+		});
+		scale(mc, 2);
+		add("temps que les bulles partent", 100, () -> true);
+		menu(mc, "all", null);
+		shot(mc, "menu-tous");
+		scrollDown(mc);
+		shot(mc, "menu-tous-bas");
+		String[][] categories = {{"info", "infos"}, {"pvp", "pvp"}, {"render", "rendu"}, {"game", "ecran-du-jeu"}, {"packs", "packs"}, {"general", "general"}};
+		for (String[] c : categories) {
+			menu(mc, c[0], null);
+			shot(mc, "menu-" + c[1]);
+			if (c[0].equals("packs")) {
+				add("cocher Low Fire", 3, () -> {
+					if (click(mc, "pack:lowFire")) return true;
+					HudMenuScreen menu = (HudMenuScreen) mc.gui.screen();
+					menu.mouseScrolled(0, 0, 0, -1);
+					return false;
+				});
+				away(mc);
+				shot(mc, "menu-packs-a-appliquer");
+				// Décoché avant de sortir : rien n'est appliqué
+				add("décocher Low Fire", 3, () -> click(mc, "pack:lowFire"));
+			}
+		}
+		menu(mc, "info", "fps");
+		shot(mc, "reglages-fps");
+		menu(mc, "info", "look");
+		shot(mc, "reglages-bloc-vise-haut");
+		scrollDown(mc);
+		shot(mc, "reglages-bloc-vise-bas");
+		menu(mc, "game", "scoreboard");
+		shot(mc, "reglages-scoreboard");
+		menu(mc, "pvp", "explosions");
+		shot(mc, "reglages-chrono-explosion");
+		menu(mc, "info", "fps");
+		add("couleur du texte", 4, () -> click(mc, "pick:text"));
+		away(mc);
+		shot(mc, "selecteur-couleur-texte");
+		menu(mc, "info", "fps");
+		add("couleur de la bordure", 4, () -> click(mc, "pick:border"));
+		away(mc);
+		shot(mc, "selecteur-couleur-bordure");
+		menu(mc, "all", null);
+		search(mc, "ch");
+		shot(mc, "recherche-resultats");
+		search(mc, "xyz");
+		shot(mc, "recherche-sans-resultat");
+		String[][] sections = {{"hands", "mains-principale"}, {"off", "mains-secondaire"}, {"shield", "bouclier"}, {"totem", "totem"}, {"fog", "brouillard"}};
+		for (String[] c : sections) {
+			add("rendu " + c[1], 3, () -> {
+				mc.gui.setScreen(new fr.alykell.aloria.hud.screen.VisualScreen(new HudMenuScreen(null).category("render"), c[0].equals("off") ? "hands" : c[0]));
+				return true;
+			});
+			if (c[0].equals("off")) add("main secondaire", 4, () -> click(mc, "hand:off"));
+			away(mc);
+			shot(mc, "rendu-" + c[1]);
+		}
+		menu(mc, "all", null);
+		add("disposition", 4, () -> click(mc, "btn:" + Tr.tr("menu.layout")));
+		away(mc);
+		shot(mc, "disposition");
+		add("choisir un module", 4, () -> {
+			var b = moduleBounds(mc, "coords");
+			return clickAt(mc, b.x() + b.width() / 2.0, b.y() + b.height() / 2.0);
+		});
+		away(mc);
+		shot(mc, "disposition-module-choisi");
+		add("saisir un module", 4, () -> {
+			var b = moduleBounds(mc, "coords");
+			moveTo(mc, b.x() + 5, b.y() + 5);
+			button(mc, true);
+			return true;
+		});
+		add("glisser vers le centre", 3, () -> {
+			var b = moduleBounds(mc, "coords");
+			double x = (mc.getWindow().getGuiScaledWidth() - b.width()) / 2.0 + 7;
+			moveTo(mc, x, 150);
+			//#if MC >= 12109
+			((HudLayoutScreen) mc.gui.screen()).mouseDragged(new MouseButtonEvent(x, 150, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), 0, 0);
+			//#else
+			//$$ ((HudLayoutScreen) mc.gui.screen()).mouseDragged(x, 150, InputConstants.MOUSE_BUTTON_LEFT, 0, 0);
+			//#endif
+			return true;
+		});
+		add("capture glisser", 1, () -> screenshot(mc, String.format("%02d-disposition-glisser", 26)));
+		shotNumber++;
+		add("relâcher", 2, () -> {
+			button(mc, false);
+			return true;
+		});
+		menu(mc, "info", null);
+		hover(mc, () -> "gear:speed");
+		shot(mc, "survol-carte");
+		hover(mc, () -> "btn:" + Tr.tr("menu.layout"));
+		shot(mc, "survol-bouton-accent");
+		hover(mc, () -> "tab:render");
+		shot(mc, "survol-categorie");
+		menu(mc, "info", "fps");
+		hover(mc, () -> "btn:" + Tr.tr("menu.reset"));
+		shot(mc, "survol-bouton");
+		add("menu Échap", 4, () -> {
+			mc.gui.setScreen(new PauseScreen(true));
+			return true;
+		});
+		away(mc);
+		shot(mc, "menu-echap");
+		for (int n : new int[] {3, 4}) {
+			scale(mc, n);
+			menu(mc, "all", null);
+			shot(mc, "menu-tous-interface-" + n);
+			menu(mc, "info", "look");
+			shot(mc, "reglages-interface-" + n + (n == 4 ? "-haut" : ""));
+			if (n == 4) {
+				scrollDown(mc);
+				shot(mc, "reglages-interface-4-bas");
+			}
+		}
+		// Modules en jeu (interface 2, comme la maquette 23)
+		scale(mc, 2);
+		add("retour en jeu", 10, () -> {
+			mc.gui.setScreen(null);
+			// Comme une nouvelle installation : places et style par défaut, tous les modules affichés
+			for (HudModule m : AloriaHud.modules()) {
+				AloriaHud.config().reset(m);
+				AloriaHud.config().get(m).enabled = m.placeable() && !(m instanceof fr.alykell.aloria.hud.module.GameElementModule);
+			}
+			return true;
+		});
+		shot(mc, "hud-en-jeu");
+		add("éléments de test retirés", 3, () -> {
+			command(mc, "scoreboard objectives remove aloriatest");
+			command(mc, "bossbar remove aloria:test");
+			return true;
+		});
+		add("réglages du jeu remis", 3, () -> {
+			fullscreen(mc, false);
+			mc.gui.setScreen(null);
+			mc.options.guiScale().set(savedScale);
+			mc.getTutorial().setStep(savedTutorial);
+			return true;
+		});
+		add("fin", 5, () -> {
+			log("TERMINÉ : " + shotNumber + " captures, " + failures + " échec(s)");
+			mc.stop();
+			return true;
+		});
+	}
+
+	private static HudRenderer.Bounds moduleBounds(Minecraft mc, String id) {
+		HudModule m = AloriaHud.modules().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+		return HudRenderer.bounds(mc, m, settings(id), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), true);
+	}
+
+	// ---------------------------------------------------------------- mesure des FPS (-Daloriahud.selftest.perf=1)
+
+	private static int savedLimit;
+	private static boolean savedVsync;
+	//#if MC >= 12102
+	private static net.minecraft.client.InactivityFpsLimit savedInactivity;
+	//#endif
+	private static long perfFrom;
+	private static long perfFrames;
+
+	private static void fullscreen(Minecraft mc, boolean on) {
+		//#if MC >= 260300
+		mc.getWindow().setFullscreen(on);
+		//#else
+		//$$ if (mc.getWindow().isFullscreen() != on) mc.getWindow().toggleFullScreen();
+		//#endif
+	}
+
+	/** FPS moyens pendant huit secondes, sans limite ni synchronisation verticale */
+	private static void measure(Minecraft mc, String what) {
+		add("stabiliser " + what, 60, () -> true);
+		add("mesurer " + what, 0, () -> {
+			perfFrom = System.nanoTime();
+			perfFrames = HudRenderer.frames;
+			return true;
+		});
+		add("fin de mesure " + what, 160, () -> {
+			double seconds = (System.nanoTime() - perfFrom) / 1e9;
+			double fps = (HudRenderer.frames - perfFrames) / seconds;
+			log(String.format(java.util.Locale.ROOT, "FPS %s : %.1f (%.2f ms)", what, fps, 1000 / fps));
+			return true;
+		});
+	}
+
+	private static void addPerfSteps(Minecraft mc) {
+		add("préparation", 0, () -> {
+			savedScale = mc.options.guiScale().get();
+			savedLimit = mc.options.framerateLimit().get();
+			savedVsync = mc.options.enableVsync().get();
+			//#if MC >= 12102
+			savedInactivity = mc.options.inactivityFpsLimit().get();
+			mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+			//#endif
+			mc.options.framerateLimit().set(260);
+			mc.options.enableVsync().set(false);
+			command(mc, "time set noon");
+			command(mc, "weather clear");
+			for (HudModule m : AloriaHud.modules()) AloriaHud.config().get(m).enabled = !m.id().equals("chat") && !m.id().equals("bossbar");
+			mc.player.setXRot(12f);
+			fullscreen(mc, true);
+			return true;
+		});
+		scale(mc, 2);
+		add("chargement du monde", 300, () -> true);
+		for (int i = 1; i <= 2; i++) {
+			add("jeu", 5, () -> {
+				mc.gui.setScreen(null);
+				return true;
+			});
+			measure(mc, "en jeu, tous les modules (" + i + ")");
+			menu(mc, "all", null);
+			measure(mc, "menu Tous (" + i + ")");
+			menu(mc, "info", "look");
+			measure(mc, "menu réglages (" + i + ")");
+		}
+		add("réglages du jeu remis", 3, () -> {
+			mc.gui.setScreen(null);
+			fullscreen(mc, false);
+			mc.options.guiScale().set(savedScale);
+			mc.options.framerateLimit().set(savedLimit);
+			mc.options.enableVsync().set(savedVsync);
+			//#if MC >= 12102
+			mc.options.inactivityFpsLimit().set(savedInactivity);
+			//#endif
+			return true;
+		});
+		add("fin", 5, () -> {
+			log("TERMINÉ : mesures");
+			mc.stop();
+			return true;
+		});
 	}
 }

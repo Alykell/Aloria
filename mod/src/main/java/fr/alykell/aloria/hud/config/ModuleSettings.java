@@ -9,13 +9,13 @@ public class ModuleSettings {
 	public float scale = 1.0f;
 	public int color = 0xFF5CC8E0;
 	public boolean background = true;
-	public boolean shadow = true;
+	public boolean shadow = false;
 	/** Opacité du fond, en pourcentage */
-	public int opacity = 35;
+	public int opacity = 65;
 	/** Couleur du fond (RVB, l'opacité est à part) */
-	public int bgColor = 0x2C7391;
+	public int bgColor = 0x0A1C2C;
 	/** Bordure : couleur ARGB et épaisseur de 0 à 3 pixels */
-	public int borderColor = 0x59FFFFFF;
+	public int borderColor = 0x4D5CC8E0;
 	public int borderWidth = 1;
 	/** Police du module (voir Fonts.CHOICES) */
 	public String font = "nunito";

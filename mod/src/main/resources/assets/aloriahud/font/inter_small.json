@@ -1,0 +1,18 @@
+{
+	"providers": [
+		{
+			"type": "ttf",
+			"file": "aloriahud:inter-regular.ttf",
+			"size": 7.16,
+			"oversample": 4,
+			"shift": [
+				0,
+				1
+			]
+		},
+		{
+			"type": "reference",
+			"id": "minecraft:default"
+		}
+	]
+}

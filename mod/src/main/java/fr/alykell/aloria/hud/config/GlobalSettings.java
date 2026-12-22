@@ -6,7 +6,7 @@ import java.util.List;
 /** Réglages communs à tout le HUD. */
 public class GlobalSettings {
 	/** Police des menus Aloria (voir Fonts.CHOICES) */
-	public String menuFont = "nunito";
+	public String menuFont = "minecraft";
 	/** Même couleur de texte pour tous les modules (sauf ceux au style indépendant) */
 	public boolean sameTextColor = false;
 	public int textColor = 0xFF5CC8E0;

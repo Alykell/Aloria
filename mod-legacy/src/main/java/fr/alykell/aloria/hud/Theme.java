@@ -20,24 +20,33 @@ public final class Theme {
 	public static final int BORDER_HOVER = 0x905CC8E0;
 
 
-	/** Interface des menus (pas les modules) : neutres bleu nuit et une couleur par catégorie */
-	public static final int UI_SIDE = 0xF0070910;
-	public static final int UI_PANEL = 0xE60C0F1A;
-	public static final int UI_CARD = 0xFF151A2B;
-	public static final int UI_CARD_HOVER = 0xFF1C2338;
-	public static final int UI_INSET = 0xFF0D1120;
-	public static final int UI_LINE = 0xFF262E48;
-	public static final int UI_TEXT = 0xFFE9EDF9;
-	public static final int UI_MUTED = 0xFF8C95B3;
-	public static final int UI_DIM = 0xFF5B6380;
-	public static final int UI_TRACK = 0xFF2A3150;
-	public static final int UI_ACCENT = 0xFF4FD1FF;
-	public static final int CAT_INFO = 0xFF4FD1FF;
-	public static final int CAT_PVP = 0xFFFF6B6B;
-	public static final int CAT_RENDER = 0xFFB18CFF;
-	public static final int CAT_GAME = 0xFFFFC24D;
-	public static final int CAT_PACKS = 0xFF5BE39A;
-	public static final int CAT_ALL = 0xFFE9EDF9;
+	/** Interface des menus (pas les modules) : neutres bleu nuit, bleu Aloria pour les actions, une couleur par catégorie (icônes et titres de groupe) */
+	public static final int UI_SIDE = 0xE0040E1A;
+	public static final int UI_PANEL = 0xE60A1C2C;
+	public static final int UI_CARD = 0xFF10263A;
+	public static final int UI_CARD_HOVER = 0xFF123A53;
+	public static final int UI_INSET = 0xFF081827;
+	public static final int UI_LINE = 0x405CC8E0;
+	public static final int UI_TEXT = 0xFFE3F2F8;
+	public static final int UI_MUTED = 0xFF93B6C6;
+	public static final int UI_DIM = 0xFF93B6C6;
+	public static final int UI_TRACK = 0xFF34505F;
+	public static final int UI_ACCENT = 0xFF1A9BC7;
+	/** Bas du dégradé de la barre latérale */
+	public static final int UI_SIDE_END = 0xD60A283E;
+	/** Cartes posées sur la plage, et le creux de leur aperçu */
+	public static final int UI_TILE = 0xA80A1C2C;
+	public static final int UI_HOLLOW = 0x42000000;
+	/** Contour au survol */
+	public static final int UI_LINE_HOVER = 0xCC5CC8E0;
+	/** Titres de page et liens */
+	public static final int UI_TITLE = 0xFF8FDCF0;
+	public static final int CAT_INFO = 0xFF5CC8E0;
+	public static final int CAT_PVP = 0xFFFF8A80;
+	public static final int CAT_RENDER = 0xFFC3A6FF;
+	public static final int CAT_GAME = 0xFFFFB86B;
+	public static final int CAT_PACKS = 0xFF7BE495;
+	public static final int CAT_ALL = 0xFFE3F2F8;
 
 	/** Couleur mélangée : t = 0 donne a, t = 1 donne b (opacité comprise) */
 	public static int mix(int a, int b, float t) {

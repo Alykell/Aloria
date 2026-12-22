@@ -30,6 +30,12 @@ def targets = [
 // Renommages du code (écrit pour 26.3) selon la version : voir PreprocessTask.rename.
 // Chaque liste s'applique à toutes les versions plus anciennes que son seuil.
 def renameSteps = [
+	// Avant 26.3
+	[below: 260300, renames: [
+		'com.mojang.renderpearl.api.pipeline.RenderPipeline => com.mojang.blaze3d.pipeline.RenderPipeline',
+		'com.mojang.renderpearl.api.textures.FilterMode => com.mojang.blaze3d.textures.FilterMode',
+		'Lcom/mojang/renderpearl/api/textures/FilterMode;)Lcom/mojang/renderpearl/api/textures/GpuSampler; => Lcom/mojang/blaze3d/textures/FilterMode;)Lcom/mojang/blaze3d/textures/GpuSampler;',
+	]],
 	// Avant 26.1 (noms du code obfusqué remappé par Loom)
 	[below: 260000, renames: [
 		'GuiGraphicsExtractor => GuiGraphics',
@@ -45,9 +51,13 @@ def renameSteps = [
 		'.gui.overlay() => .getOverlay()',
 		'mc.gui.hud.isHidden() => mc.options.hideGui',
 		'mc.gui.hud.getChat() => mc.gui.getChat()',
+		'mc.gui.hud.getBossOverlay() => mc.gui.getBossOverlay()',
 		'.mainCamera() => .getMainCamera()',
 		'mc.gameRenderer.mainRenderTarget() => mc.getMainRenderTarget()',
 		'EntityTypes => EntityType',
+		'net.minecraft.client.multiplayer.chat.GuiMessage => net.minecraft.client.GuiMessage',
+		'net.minecraft.client.renderer.state.gui.GuiElementRenderState => net.minecraft.client.gui.render.state.GuiElementRenderState',
+		'net.minecraft.client.renderer.state.gui.GlyphRenderState => net.minecraft.client.gui.render.state.GlyphRenderState',
 		'net.minecraft.client.gui.Hud; => net.minecraft.client.gui.Gui;',
 		'Hud.getMobEffectSprite( => Gui.getMobEffectSprite(',
 		'VanillaHudElements.MOB_EFFECTS => VanillaHudElements.STATUS_EFFECTS',
@@ -155,7 +165,7 @@ processResources {
 	inputs.property "fontRatios", ratios.toString()
 	if (!ratios.isEmpty()) {
 		filesMatching('assets/aloriahud/font/*.json') { details ->
-			def ratio = ratios[details.name.replace('.json', '').replace('_bold', '')]
+			def ratio = ratios[details.name.replace('.json', '').tokenize('_')[0]]
 			if (ratio != null) {
 				details.filter { String line ->
 					line.replaceAll(/"size": ([0-9.]+)/) { all, size -> '"size": ' + String.format(Locale.ROOT, '%.2f', (size as float) * ratio) }

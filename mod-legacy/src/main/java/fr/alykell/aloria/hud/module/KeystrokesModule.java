@@ -42,7 +42,7 @@ public final class KeystrokesModule extends HudModule {
 	}
 
 	private static void key(G g, ModuleSettings s, int x, int y, int w, int h, String label, boolean down) {
-		if (down) Draw.round(g, x, y, w, h, Theme.withAlpha(Draw.textColor(s), 0xC8));
+		if (down) Draw.smooth(g, x, y, w, h, Draw.MODULE_RADIUS, Theme.withAlpha(Draw.textColor(s), 0xC8));
 		else Draw.panel(g, x, y, w, h, s);
 		int color = down ? Theme.SEA_DEEP : Theme.WHITE;
 		g.text(label, x + (w - g.textWidth(label)) / 2, y + (h - 8) / 2, color, !down && s.shadow);
@@ -68,7 +68,7 @@ public final class KeystrokesModule extends HudModule {
 		key(g, s, WIDTH - MOUSE_W, row3, MOUSE_W, KEY, Stats.rightCps() + " CPS", o.useKey.isPressed());
 
 		boolean jump = o.jumpKey.isPressed();
-		if (jump) Draw.round(g, 0, row4, WIDTH, SPACE_H, Theme.withAlpha(Draw.textColor(s), 0xC8));
+		if (jump) Draw.smooth(g, 0, row4, WIDTH, SPACE_H, Draw.MODULE_RADIUS, Theme.withAlpha(Draw.textColor(s), 0xC8));
 		else Draw.panel(g, 0, row4, WIDTH, SPACE_H, s);
 		g.horizontalLine(WIDTH / 2 - 12, WIDTH / 2 + 12, row4 + SPACE_H / 2, jump ? Theme.SEA_DEEP : Theme.WHITE);
 	}

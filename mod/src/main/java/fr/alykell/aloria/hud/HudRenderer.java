@@ -17,6 +17,9 @@ public final class HudRenderer {
 	/** Écart minimal entre un module et le bord de l'écran */
 	public static final int MARGIN = 3;
 
+	/** Images dessinées depuis le lancement (mesure des FPS de l'auto-test) */
+	static long frames;
+
 	private HudRenderer() {
 	}
 
@@ -73,6 +76,7 @@ public final class HudRenderer {
 	//#endif
 
 	public static void render(GuiGraphicsExtractor g, float partialTick) {
+		frames++;
 		Minecraft mc = Minecraft.getInstance();
 		// Interface masquée (F1), disposition en cours (l'écran dessine lui-même les modules)
 		// ou écran Visuel (on doit bien voir les mains et le décor)

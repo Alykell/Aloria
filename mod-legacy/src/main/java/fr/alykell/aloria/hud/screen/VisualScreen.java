@@ -1,6 +1,7 @@
 package fr.alykell.aloria.hud.screen;
 
 import fr.alykell.aloria.hud.AloriaHud;
+import fr.alykell.aloria.hud.Draw;
 import fr.alykell.aloria.hud.G;
 import fr.alykell.aloria.hud.Theme;
 import fr.alykell.aloria.hud.Tr;
@@ -20,7 +21,6 @@ public class VisualScreen extends AloriaScreen {
 	private static final String[][] TABS = {{"hands", "visual.tab.hands"}, {"fog", "visual.tab.fog"}};
 	private static final int PAD = 8;
 	private static final int ROW_H = 15;
-	private static final int LABEL_W = 80;
 
 	/** Valeur choisie avec un curseur, déjà arrondie au pas */
 	private interface FloatSetter {
@@ -32,7 +32,6 @@ public class VisualScreen extends AloriaScreen {
 	public VisualScreen(Screen parent, String section) {
 		super(parent);
 		this.tab = section;
-		this.accent = Theme.CAT_RENDER;
 	}
 
 	/** Nom de la partie ouverte (titre du panneau) */
@@ -53,8 +52,7 @@ public class VisualScreen extends AloriaScreen {
 	}
 
 	private int rows() {
-		if (tab.equals("hands")) return 5;
-		return 5;
+		return tab.equals("hands") ? 4 : 5;
 	}
 
 	@Override
@@ -62,29 +60,55 @@ public class VisualScreen extends AloriaScreen {
 		// Rien : le jeu doit rester visible tel quel pour juger des réglages
 	}
 
+	/** Place des libellés : le plus long de l'onglet ouvert */
+	private int labelW() {
+		String[] labels = tab.equals("fog")
+			? new String[] {"Overworld", "Nether", "End", Tr.tr("visual.fogWater"), Tr.tr("visual.fogLava")}
+			: new String[] {Tr.tr("visual.side"), Tr.tr("visual.height"), Tr.tr("visual.depth"), Tr.tr("edit.size")};
+		int widest = 0;
+		for (String l : labels) widest = Math.max(widest, w(l));
+		return Math.max(78, widest + 8);
+	}
+
+	/** Haut de la première ligne (pas de choix de main en 1.8.9) */
+	private static final int CONTENT_TOP = 31;
+
 	@Override
 	protected void draw(G g, int mouseX, int mouseY) {
 		// Compact et en haut : la main (en bas) et le centre de l'écran restent visibles
 		int w = Math.min(310, width - 16);
 		int x = (width - w) / 2;
 		int y = 4;
-		int h = PAD + 16 + 8 + rows() * ROW_H + PAD - 2;
-		round(g, x, y, w, h, Theme.UI_PANEL);
-		roundOutline(g, x, y, w, h, Theme.UI_LINE);
+		int h = CONTENT_TOP + rows() * ROW_H + 4;
+		Draw.smooth(g, x, y, w, h, Draw.WINDOW_RADIUS, Theme.UI_PANEL);
+		Draw.smoothOutline(g, x, y, w, h, Draw.WINDOW_RADIUS, true, Theme.UI_LINE);
 
-		// Retour au menu, nom du module (pastille violette de la catégorie Rendu) et fermeture
-		int tx = x + PAD;
-		int ty = y + PAD;
-		String back = Tr.tr("menu.back");
-		int backW = w(back) + 12;
-		buttonWithId("visual:back", g, mouseX, mouseY, tx, ty, backW, 16, back, false, this::onClose);
-		round(g, tx + backW + 8, ty + 5, 6, 6, Theme.CAT_RENDER);
-		text(g, bold(sectionName(tab)), tx + backW + 18, ty + 4, Theme.WHITE, false);
-		button(g, mouseX, mouseY, x + w - PAD - 16, y + PAD, 16, 16, "✕", false, () -> client.setScreen(null));
+		// En-tête : retour au menu, nom, réinitialiser et fermeture
+		int backW = backButton(g, mouseX, mouseY, x + PAD, y + 8, this::onClose);
+		title(g, sectionName(tab), x + PAD + backW + 8, y + 12);
+		int closeX = x + w - PAD - 16;
+		button(g, mouseX, mouseY, closeX, y + 8, 16, 16, "✕", false, () -> client.setScreen(null));
+		String reset = Tr.tr("menu.reset");
+		int resetW = w(reset) + 16;
+		buttonWithId(tab.equals("hands") ? "main:reset" : "fog:reset", g, mouseX, mouseY, closeX - 6 - resetW, y + 8, resetW, 16, reset, false, this::reset);
 
-		int oy = ty + 16 + 8;
+		int oy = y + CONTENT_TOP;
 		if (tab.equals("hands")) drawHand(g, mouseX, mouseY, x, oy, w);
 		else drawFog(g, mouseX, mouseY, x, oy, w);
+	}
+
+	/** Remet les réglages de l'onglet ouvert */
+	private void reset() {
+		if (tab.equals("hands")) {
+			v().mainHand = new HandTransform();
+			return;
+		}
+		VisualSettings d = new VisualSettings();
+		v().fogOverworld = d.fogOverworld;
+		v().fogNether = d.fogNether;
+		v().fogEnd = d.fogEnd;
+		v().fogWater = d.fogWater;
+		v().fogLava = d.fogLava;
 	}
 
 	// ---------------------------------------------------------------- lignes communes
@@ -92,14 +116,14 @@ public class VisualScreen extends AloriaScreen {
 	/** Ligne « libellé, curseur, valeur » ; la valeur est arrondie au pas donné */
 	private void sliderRow(G g, int mouseX, int mouseY, String id, String label, int x, int y, int w,
 		float value, final float min, final float max, final float step, String display, final FloatSetter set) {
-		text(g, label, x + PAD, y + 2, Theme.UI_TEXT, false);
-		int sx = x + PAD + LABEL_W;
-		int sw = w - PAD * 2 - LABEL_W - 44;
+		text(g, label, x + PAD + 2, y + 2, Theme.UI_TEXT, false);
+		int sx = x + PAD + labelW();
+		int sw = x + w - 57 - sx;
 		slider(g, mouseX, mouseY, id, sx, y, sw, (value - min) / (max - min), t -> {
 			float raw = min + t * (max - min);
 			set.accept(Math.round(raw / step) * step);
 		});
-		text(g, display, x + w - PAD - 38, y + 2, Theme.CAT_RENDER, false);
+		text(g, display, x + w - PAD - 2 - w(display), y + 2, Theme.UI_TITLE, false);
 	}
 
 	private static String signed(float value) {
@@ -112,7 +136,7 @@ public class VisualScreen extends AloriaScreen {
 
 	// ---------------------------------------------------------------- onglets
 
-	/** La seule main de la 1.8.9 : quatre curseurs puis « Réinitialiser » */
+	/** La seule main de la 1.8.9 : quatre curseurs */
 	private void drawHand(G g, int mouseX, int mouseY, int x, int y, int w) {
 		final HandTransform t = v().mainHand;
 		sliderRow(g, mouseX, mouseY, "main:side", Tr.tr("visual.side"), x, y, w, t.side, -0.6f, 0.6f, 0.02f, signed(t.side), value -> t.side = value);
@@ -122,9 +146,6 @@ public class VisualScreen extends AloriaScreen {
 		sliderRow(g, mouseX, mouseY, "main:depth", Tr.tr("visual.depth"), x, y, w, t.depth, -0.4f, 0.8f, 0.02f, signed(t.depth), value -> t.depth = value);
 		y += ROW_H;
 		sliderRow(g, mouseX, mouseY, "main:scale", Tr.tr("edit.size"), x, y, w, t.scale, 0.3f, 1.5f, 0.05f, times(t.scale), value -> t.scale = value);
-		y += ROW_H;
-		String label = Tr.tr("menu.reset");
-		buttonWithId("main:reset", g, mouseX, mouseY, x + PAD, y, w(label) + 16, 13, label, false, () -> v().mainHand = new HandTransform());
 	}
 
 	private void drawFog(G g, int mouseX, int mouseY, int x, int y, int w) {

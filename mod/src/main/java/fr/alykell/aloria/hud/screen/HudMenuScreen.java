@@ -2,11 +2,13 @@ package fr.alykell.aloria.hud.screen;
 
 import fr.alykell.aloria.hud.AloriaHud;
 import fr.alykell.aloria.hud.Colors;
+import fr.alykell.aloria.hud.Draw;
 import fr.alykell.aloria.hud.Fonts;
 import fr.alykell.aloria.hud.Gfx;
 import fr.alykell.aloria.hud.ModrinthPack;
 import fr.alykell.aloria.hud.Theme;
 import fr.alykell.aloria.hud.Tr;
+import fr.alykell.aloria.hud.UiAtlas.Icon;
 import fr.alykell.aloria.hud.Visual;
 import fr.alykell.aloria.hud.config.GlobalSettings;
 import fr.alykell.aloria.hud.config.ModuleSettings;
@@ -42,11 +44,12 @@ public class HudMenuScreen extends AloriaScreen {
 	/** Catégories de modules, dans l'ordre des groupes de « Tous » */
 	private static final String[] GROUPS = {"info", "pvp", "render", "game"};
 	private static final int GAP = 6;
-	private static final int PAD = 10;
+	private static final int PAD = 11;
 	private static final int CARD_H = 80;
-	private static final int ROW_H = 22;
+	/** Une ligne de réglage tous les 21 px : Bloc visé tient sans défiler */
+	private static final int ROW_H = 21;
 	private static final int OPTION_ROWS = 9;
-	private static final int HEADER_H = 30;
+	private static final int HEADER_H = 34;
 
 	private String tab = "all";
 	private @Nullable HudModule editing;
@@ -215,8 +218,11 @@ public class HudMenuScreen extends AloriaScreen {
 		return (height - winH()) / 2;
 	}
 
+	/** Barre latérale : assez large pour le plus long nom de catégorie (la police du jeu est plus large) */
 	private int sideW() {
-		return winW() < 440 ? 96 : 116;
+		int widest = 0;
+		for (String[] entry : SIDE) widest = Math.max(widest, w(Tr.tr(entry[1])));
+		return Math.max(winW() < 440 ? 96 : 116, Math.min(140, 29 + widest + 8));
 	}
 
 	private void selectCategory(String id) {
@@ -238,16 +244,13 @@ public class HudMenuScreen extends AloriaScreen {
 		int my = picker != null ? -1 : mouseY;
 		String current = editing != null ? editing.category() : tab;
 
-		round(g, x, y, w, h, Theme.UI_PANEL);
-		round(g, x, y, side, h, Theme.UI_SIDE);
-		g.fill(x + side - 3, y, x + side, y + h, Theme.UI_SIDE);
-		g.fill(x + side, y, x + side + 1, y + h, Theme.UI_LINE);
-		roundOutline(g, x, y, w, h, Theme.UI_LINE);
+		Draw.beach(g, x, y, w, h);
+		Draw.smoothLeft(g, x, y, side, h, Draw.WINDOW_RADIUS, Theme.UI_SIDE, Theme.UI_SIDE_END);
+		Draw.smoothOutline(g, x, y, w, h, Draw.WINDOW_RADIUS, true, Theme.UI_LINE);
 		drawSide(g, mx, my, x, y, side, h, current);
 
-		accent = categoryColor(current);
-		int cx = x + side + 1;
-		int cw = w - side - 1;
+		int cx = x + side;
+		int cw = w - side;
 		boolean showSearch = editing == null && picker == null && !tab.equals("packs") && !tab.equals("general");
 		if (search != null) search.visible = showSearch;
 
@@ -261,7 +264,8 @@ public class HudMenuScreen extends AloriaScreen {
 			drawGrid(g, mx, my, cx, y + HEADER_H, cw, h - HEADER_H);
 		}
 
-		if (picker != null) drawPicker(g, mouseX, mouseY, x, y, w, h, picker);
+		Picker open = picker;
+		if (open != null) Gfx.above(g, 400, () -> drawPicker(g, mouseX, mouseY, x, y, w, h, open));
 	}
 
 	// ---------------------------------------------------------------- barre latérale
@@ -277,69 +281,63 @@ public class HudMenuScreen extends AloriaScreen {
 	}
 
 	private void drawSide(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, int h, String current) {
-		text(g, "✦", x + 9, y + 10, Theme.UI_ACCENT, false);
-		text(g, bold("ALORIA HUD"), x + 20, y + 10, Theme.WHITE, false);
+		Draw.icon(g, Icon.LOGO, x + 15.5f, y + 15, Theme.LAGOON);
+		text(g, Fonts.title("Aloria HUD"), x + 26, y + 12, Theme.WHITE, false);
 
-		int ey = y + 28;
+		int ey = y + 30;
 		for (String[] entry : SIDE) {
 			String id = entry[0];
 			if (id.equals("packs")) {
-				g.fill(x + 8, ey + 3, x + w - 8, ey + 4, Theme.UI_LINE);
-				ey += 8;
+				Draw.line(g, x + 10, ey + 3, x + w - 10, Theme.UI_LINE);
+				ey += 7;
 			}
-			int color = categoryColor(id);
 			boolean active = id.equals(current);
-			boolean hover = hovered(mouseX, mouseY, x + 4, ey, w - 8, 16);
-			if (active) {
-				round(g, x + 4, ey, w - 8, 16, Theme.withAlpha(color, 0x2E));
-				g.fill(x + 4, ey + 3, x + 6, ey + 13, color);
-			} else if (hover) round(g, x + 4, ey, w - 8, 16, 0x14FFFFFF);
-			round(g, x + 11, ey + 6, 4, 4, color);
+			float hover = animate("tab:" + id, hovered(mouseX, mouseY, x + 6, ey, w - 12, 18));
+			float light = active ? 0x2E : 0x14 * hover;
+			if (light > 0) Draw.smooth(g, x + 6, ey, w - 12, 18, BUTTON_RADIUS, Theme.withAlpha(Theme.WHITE, Math.round(light)));
+			Draw.icon(g, Icon.valueOf(id.toUpperCase(Locale.ROOT)), x + 18, ey + 9, categoryColor(id));
 			String name = Tr.tr(entry[1]);
-			text(g, name, x + 20, ey + 4, active ? Theme.WHITE : hover ? Theme.UI_TEXT : Theme.UI_MUTED, false);
+			text(g, name, x + 29, ey + 5, active ? Theme.WHITE : Theme.UI_TEXT, false);
 			int n = count(id);
 			String num = String.valueOf(n);
-			if (n >= 0 && x + 20 + w(name) + 6 + w(num) < x + w - 10) {
-				text(g, num, x + w - 10 - w(num), ey + 4, Theme.UI_DIM, false);
+			if (n >= 0 && x + 29 + w(name) + 4 + smallW(num) < x + w - 14) {
+				small(g, num, x + w - 14 - smallW(num), ey + 5, Theme.UI_MUTED);
 			}
-			onClick("tab:" + id, x + 4, ey, w - 8, 16, () -> selectCategory(id));
-			ey += 18;
+			onClick("tab:" + id, x + 6, ey, w - 12, 18, () -> selectCategory(id));
+			ey += 19;
 		}
 
-		// Disposition, toujours avec l'accent d'Aloria
-		int saved = accent;
-		accent = Theme.UI_ACCENT;
-		button(g, mouseX, mouseY, x + 6, y + h - 26, w - 12, 18, Tr.tr("menu.layout"), true,
+		button(g, mouseX, mouseY, x + 8, y + h - 26, w - 16, 18, Tr.tr("menu.layout"), true,
 			() -> minecraft.gui.setScreen(new HudLayoutScreen(this)));
-		accent = saved;
 	}
 
-	/** Titre de la page (pastille de couleur), recherche et fermeture */
+	/** Titre de la page, recherche et fermeture */
 	private void drawHeader(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, boolean withSearch) {
-		int color = categoryColor(tab);
-		round(g, x + PAD, y + 12, 6, 6, color);
-		String title = Tr.tr(tab.equals("packs") ? "menu.tab.packs" : sideKey(tab));
-		text(g, bold(title), x + PAD + 11, y + 11, Theme.WHITE, false);
-		button(g, mouseX, mouseY, x + w - PAD - 16, y + 7, 16, 16, "✕", false, () -> minecraft.gui.setScreen(parent));
+		Component title = pageTitle();
+		text(g, title, x + PAD, y + 13, Theme.UI_TITLE, false);
+		button(g, mouseX, mouseY, x + w - PAD + 1 - 16, y + 8, 16, 16, "✕", false, () -> minecraft.gui.setScreen(parent));
 
 		if (withSearch && search != null) {
-			int sw = Math.min(130, w - PAD * 2 - 16 - 8 - w(title) - 30);
-			int sx = x + w - PAD - 16 - 6 - sw;
+			int sw = Math.min(130, w - PAD * 2 - 16 - 6 - font.width(title) - 12);
+			int sx = x + w - PAD + 1 - 16 - 6 - sw;
 			if (sw < 50) {
 				search.visible = false;
 				return;
 			}
 			boolean focused = search.isFocused();
-			round(g, sx, y + 7, sw, 16, Theme.UI_INSET);
-			roundOutline(g, sx, y + 7, sw, 16, focused ? color : Theme.UI_LINE);
-			// Loupe : un cercle et son manche
-			roundOutline(g, sx + 5, y + 11, 6, 6, Theme.UI_MUTED);
-			g.fill(sx + 10, y + 16, sx + 12, y + 18, Theme.UI_MUTED);
-			search.setX(sx + 16);
-			search.setY(y + 11);
-			search.setWidth(sw - 20);
-			if (query.isEmpty() && !focused) text(g, Tr.tr("menu.search"), sx + 16, y + 11, Theme.UI_DIM, false);
+			float hover = animate("search", focused || hovered(mouseX, mouseY, sx, y + 8, sw, 16));
+			Draw.smooth(g, sx, y + 8, sw, 16, 8, Theme.UI_CARD);
+			Draw.smoothOutline(g, sx, y + 8, sw, 16, 8, true, Theme.mix(Theme.UI_LINE, Theme.UI_LINE_HOVER, hover));
+			Draw.icon(g, Icon.SEARCH, sx + 12, y + 16, Theme.UI_MUTED);
+			search.setX(sx + 22);
+			search.setY(y + 12);
+			search.setWidth(sw - 30);
+			if (query.isEmpty() && !focused) text(g, Tr.tr("menu.search"), sx + 22, y + 12, Theme.UI_MUTED, false);
 		}
+	}
+
+	private Component pageTitle() {
+		return Fonts.title(Tr.tr(tab.equals("packs") ? "menu.tab.packs" : sideKey(tab)));
 	}
 
 	private static String sideKey(String id) {
@@ -371,9 +369,9 @@ public class HudMenuScreen extends AloriaScreen {
 
 	private void drawGrid(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, int h) {
 		int top = y;
-		int bottom = y + h - PAD;
+		int bottom = y + h - 8;
 		int inner = w - PAD * 2;
-		int columns = inner >= 400 ? 4 : inner >= 290 ? 3 : 2;
+		int columns = inner >= 400 ? 4 : inner >= 280 ? 3 : 2;
 		int cardW = (inner - GAP * (columns - 1)) / columns;
 		boolean grouped = tab.equals("all") || !query.isBlank();
 		String[] groups = grouped ? GROUPS : new String[] {tab};
@@ -389,17 +387,17 @@ public class HudMenuScreen extends AloriaScreen {
 			any = true;
 			if (grouped) {
 				int color = categoryColor(group);
-				String label = Tr.tr(sideKey(group)).toUpperCase(Locale.ROOT);
-				text(g, label, x + PAD + 1, cy + 3, color, false);
-				g.fill(x + PAD + w(label) + 7, cy + 7, x + w - PAD, cy + 8, Theme.withAlpha(color, 0x40));
-				cy += 15;
+				String label = Tr.tr(sideKey(group));
+				text(g, label, x + PAD + 1, cy + 1, color, false);
+				Draw.line(g, x + PAD + w(label) + 8, cy + 5, x + w - PAD, Theme.withAlpha(Theme.LAGOON, 0x66));
+				cy += 14;
 			}
 			for (int i = 0; i < list.size(); i++) {
 				int ex = x + PAD + (i % columns) * (cardW + GAP);
 				int ey = cy + (i / columns) * (CARD_H + GAP);
 				if (ey + CARD_H >= top && ey <= bottom) drawCard(g, mouseX, mouseY, ex, ey, cardW, list.get(i), inView);
 			}
-			cy += ((list.size() + columns - 1) / columns) * (CARD_H + GAP) + 4;
+			cy += ((list.size() + columns - 1) / columns) * (CARD_H + GAP) + 6;
 		}
 		if (!any) centered(g, Tr.tr("menu.noResult"), x + w / 2, top + 30, Theme.UI_MUTED);
 		unclip();
@@ -408,47 +406,41 @@ public class HudMenuScreen extends AloriaScreen {
 		gridContent = cy + scroll - top;
 		gridView = bottom - top;
 		scroll = Mth.clamp(scroll, 0, Math.max(0, gridContent - gridView));
-		if (gridContent > gridView) {
-			int trackX = x + w - 5;
-			round(g, trackX, top, 3, gridView, Theme.UI_TRACK);
-			int thumbH = Math.max(12, gridView * gridView / gridContent);
-			int thumbY = top + Math.round((gridView - thumbH) * scroll / (float) (gridContent - gridView));
-			round(g, trackX, thumbY, 3, thumbH, accent);
-		}
+		scrollbar(g, x + w - 7, top, gridView, gridContent, scroll);
 	}
 
 	private void drawCard(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, Entry e, boolean inView) {
-		int color = categoryColor(e.category());
 		HudModule module = e.module();
 		RenderEntry render = e.render();
 		ModuleSettings s = module != null ? settings(module) : null;
 		boolean toggleable = module != null || render.toggle() != null;
 		boolean on = module != null ? s.enabled : render.on() == null || render.on().getAsBoolean();
-		boolean hover = inView && hovered(mouseX, mouseY, x, y, w, CARD_H);
+		float hover = animate("gear:" + e.id(), inView && hovered(mouseX, mouseY, x, y, w, CARD_H));
 
-		round(g, x, y, w, CARD_H, hover ? Theme.UI_CARD_HOVER : Theme.UI_CARD);
-		roundOutline(g, x, y, w, CARD_H, hover ? Theme.mix(Theme.UI_LINE, color, 0.6f) : Theme.UI_LINE);
+		Draw.smooth(g, x, y, w, CARD_H, CARD_RADIUS, Theme.mix(Theme.UI_TILE, Theme.UI_CARD_HOVER, hover));
+		Draw.smoothOutline(g, x, y, w, CARD_H, CARD_RADIUS, true, Theme.mix(Theme.UI_LINE, Theme.UI_LINE_HOVER, hover));
 		String name = e.name();
-		while (name.length() > 1 && font.width(bold(name)) > w - 14) name = name.substring(0, name.length() - 2) + "…";
-		text(g, bold(name), x + 7, y + 7, on ? Theme.WHITE : Theme.UI_MUTED, false);
+		while (name.length() > 1 && w(name) > w - 14) name = name.substring(0, name.length() - 2) + "…";
+		text(g, name, x + 7, y + 6, on ? Theme.WHITE : Theme.UI_MUTED, false);
 
 		// Aperçu : le vrai module réduit, ou l'explication d'un module de rendu
 		int px = x + 5;
 		int py = y + 19;
 		int pw = w - 10;
 		int ph = CARD_H - 19 - 21;
-		round(g, px, py, pw, ph, Theme.mix(Theme.UI_INSET, color, 0.08f));
+		Draw.smooth(g, px, py, pw, ph, BUTTON_RADIUS, Theme.UI_HOLLOW);
 		if (module != null) {
-			drawPreview(g, module, s, px + 3, py + 2, pw - 6, ph - 4);
+			// Fondu d'ouverture : les icônes du jeu ne s'atténuent pas, l'aperçu n'arrive que vers la fin
+			if (Gfx.opacity > 0.6f) drawPreview(g, module, s, px + 3, py + 2, pw - 6, ph - 4);
 		} else {
-			List<String> lines = wrap(Tr.tr(render.hintKey()), pw - 8, 3);
+			List<String> lines = wrap(Tr.tr(render.hintKey()), pw - 8, 3, this::smallW);
 			int ly = py + (ph - lines.size() * 10) / 2 + 1;
 			for (String line : lines) {
-				centered(g, line, px + pw / 2, ly, Theme.UI_MUTED);
+				small(g, line, px + (pw - smallW(line)) / 2, ly, Theme.UI_MUTED);
 				ly += 10;
 			}
 		}
-		if (!on) round(g, px, py, pw, ph, 0x990D1120);
+		if (!on) Gfx.above(g, 250, () -> Draw.smooth(g, px, py, pw, ph, BUTTON_RADIUS, 0x8C081827));
 
 		// Clic sur la carte : réglages (ou interrupteur pour un module de rendu sans réglages)
 		Runnable open;
@@ -463,17 +455,14 @@ public class HudMenuScreen extends AloriaScreen {
 		int by = y + CARD_H - 16;
 		if (toggleable) {
 			String state = Tr.tr(on ? "menu.enabled" : "menu.disabled");
-			text(g, state, x + 7, by + 2, on ? Theme.UI_TEXT : Theme.UI_DIM, false);
-			int saved = accent;
-			accent = color;
+			small(g, state, x + 7, by + 1, Theme.UI_MUTED);
 			Runnable flip = module != null ? () -> s.enabled = !s.enabled : render.toggle();
-			toggle("toggle:" + e.id(), g, x + w - 7 - 24, by + 1, on, flip);
-			accent = saved;
+			toggle("toggle:" + e.id(), g, x + w - 6 - 24, by - 1, on, flip);
 		} else {
 			String adjust = Tr.tr("menu.adjust");
 			String always = Tr.tr("menu.alwaysOn");
-			if (w(always) + w(adjust) + 22 <= w) text(g, always, x + 7, by + 2, Theme.UI_DIM, false);
-			text(g, adjust, x + w - 7 - w(adjust), by + 2, color, false);
+			if (smallW(always) + smallW(adjust) + 22 <= w) small(g, always, x + 7, by + 1, Theme.UI_MUTED);
+			small(g, adjust, x + w - 7 - smallW(adjust), by + 1, Theme.UI_TITLE);
 		}
 	}
 
@@ -490,11 +479,15 @@ public class HudMenuScreen extends AloriaScreen {
 
 	/** Coupe un texte en lignes d'au plus maxW pixels ; « … » si tout ne tient pas */
 	private List<String> wrap(String text, int maxW, int maxLines) {
+		return wrap(text, maxW, maxLines, this::w);
+	}
+
+	private static List<String> wrap(String text, int maxW, int maxLines, java.util.function.ToIntFunction<String> width) {
 		List<String> lines = new ArrayList<>();
 		String current = "";
 		for (String word : text.split(" ")) {
 			String next = current.isEmpty() ? word : current + " " + word;
-			if (current.isEmpty() || w(next) <= maxW) current = next;
+			if (current.isEmpty() || width.applyAsInt(next) <= maxW) current = next;
 			else {
 				lines.add(current);
 				current = word;
@@ -504,7 +497,7 @@ public class HudMenuScreen extends AloriaScreen {
 		if (lines.size() > maxLines) {
 			lines = new ArrayList<>(lines.subList(0, maxLines));
 			String last = lines.get(maxLines - 1);
-			while (last.length() > 1 && w(last + "…") > maxW) last = last.substring(0, last.length() - 1);
+			while (last.length() > 1 && width.applyAsInt(last + "…") > maxW) last = last.substring(0, last.length() - 1);
 			lines.set(maxLines - 1, last + "…");
 		}
 		return lines;
@@ -535,8 +528,8 @@ public class HudMenuScreen extends AloriaScreen {
 	private void drawPacks(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, int h) {
 		drawHeader(g, mouseX, mouseY, x, y, w, false);
 		String sub = Tr.tr("menu.packs.hint");
-		int titleEnd = x + PAD + 11 + font.width(bold(Tr.tr("menu.tab.packs"))) + 8;
-		if (titleEnd + w(sub) < x + w - PAD - 24) text(g, sub, titleEnd, y + 11, Theme.UI_MUTED, false);
+		int titleEnd = x + PAD + font.width(pageTitle()) + 8;
+		if (titleEnd + smallW(sub) < x + w - PAD - 24) small(g, sub, titleEnd, y + 13, Theme.UI_MUTED);
 
 		// Liste qui défile si tous les packs ne tiennent pas
 		int rw = w - PAD * 2;
@@ -550,18 +543,12 @@ public class HudMenuScreen extends AloriaScreen {
 		clip(listTop, listBottom);
 		int ry = listTop - scroll;
 		for (ModrinthPack pack : ModrinthPack.ALL) {
-			if (ry + 40 >= listTop && ry <= listBottom) drawPackRow(g, inView ? mouseX : -1, inView ? mouseY : -1, x + PAD, ry, rw - (gridContent > gridView ? 6 : 0), pack);
+			if (ry + 40 >= listTop && ry <= listBottom) drawPackRow(g, inView ? mouseX : -1, inView ? mouseY : -1, x + PAD, ry, rw, pack);
 			ry += 40 + GAP;
 		}
 		unclip();
 		g.disableScissor();
-		if (gridContent > gridView) {
-			int trackX = x + w - PAD - 3;
-			round(g, trackX, listTop, 3, gridView, Theme.UI_TRACK);
-			int thumbH = Math.max(12, gridView * gridView / gridContent);
-			int thumbY = listTop + Math.round((gridView - thumbH) * scroll / (float) (gridContent - gridView));
-			round(g, trackX, thumbY, 3, thumbH, Theme.CAT_PACKS);
-		}
+		scrollbar(g, x + w - 7, listTop, gridView, gridContent, scroll);
 
 		// Barre d'application
 		int n = pendingPacks();
@@ -588,10 +575,10 @@ public class HudMenuScreen extends AloriaScreen {
 		round(g, x, y, w, 40, hover ? Theme.UI_CARD_HOVER : Theme.UI_CARD);
 		roundOutline(g, x, y, w, 40, changed ? Theme.withAlpha(Theme.CAT_PACKS, 0xA0) : Theme.UI_LINE);
 
-		// Vignette en petits carrés, aux couleurs du pack
+		// Image du pack : la sienne, ou composée des textures du jeu pour ceux d'Aloria (petits carrés en attendant)
 		int tx = x + 7;
 		int ty = y + 8;
-		for (int i = 0; i < 4; i++) {
+		if (!fr.alykell.aloria.hud.PackIcons.draw(g, pack, tx, ty, 24)) for (int i = 0; i < 4; i++) {
 			for (int j = 0; j < 4; j++) {
 				float t = ((i * 7 + j * 3 + i * j) % 5) / 5f;
 				g.fill(tx + i * 6, ty + j * 6, tx + i * 6 + 6, ty + j * 6 + 6, Theme.mix(Theme.mix(pack.color, 0xFF000000, 0.45f), pack.color, t));
@@ -692,46 +679,56 @@ public class HudMenuScreen extends AloriaScreen {
 
 	private void drawSettings(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, int h, HudModule module) {
 		ModuleSettings s = settings(module);
-		button(g, mouseX, mouseY, x + PAD, y + PAD, 70, 18, Tr.tr("menu.back"), false, () -> editing = null);
-		text(g, bold(module.name()), x + PAD + 80, y + PAD + 5, Theme.WHITE, false);
-		toggle("enabled", g, x + w - PAD - 24, y + PAD + 3, s.enabled, () -> s.enabled = !s.enabled);
+		int backW = backButton(g, mouseX, mouseY, x + PAD, y + 8, () -> editing = null);
+		title(g, module.name(), x + PAD + backW + 8, y + 12);
+		toggle("enabled", g, x + w - PAD - 24, y + 10, s.enabled, () -> s.enabled = !s.enabled);
 		String state = Tr.tr(s.enabled ? "menu.enabled" : "menu.disabled");
-		int stateX = x + w - PAD - 30 - w(state);
-		text(g, state, stateX, y + PAD + 5, Theme.UI_MUTED, false);
+		int stateX = x + w - PAD - 29 - smallW(state);
+		small(g, state, stateX, y + 13, Theme.UI_MUTED);
 		String reset = Tr.tr("menu.reset");
-		int resetW = w(reset) + 14;
-		button(g, mouseX, mouseY, stateX - 10 - resetW, y + PAD, resetW, 18, reset, false, () -> AloriaHud.config().reset(module));
+		int resetW = w(reset) + 16;
+		button(g, mouseX, mouseY, stateX - 10 - resetW, y + 8, resetW, 16, reset, false, () -> AloriaHud.config().reset(module));
 
-		// Aperçu à gauche
-		int top = y + PAD + 30;
+		// Aperçu à gauche, réglages à droite : deux cartes
+		int top = y + 34;
 		int bottom = y + h - PAD;
-		int previewW = (w - PAD * 3) / 3;
-		round(g, x + PAD, top, previewW, bottom - top, Theme.UI_INSET);
-		roundOutline(g, x + PAD, top, previewW, bottom - top, Theme.UI_LINE);
-		int pickerH = module.placeable() && module.fixedAnchor() == null ? 40 : 0;
+		int previewW = (w - PAD * 2 - 5) / 3;
+		card(g, x + PAD, top, previewW, bottom - top);
+		int pickerH = module.placeable() && module.fixedAnchor() == null ? 47 : 0;
 		drawPreview(g, module, s, x + PAD + 8, top + 8, previewW - 16, bottom - top - 24 - pickerH);
 		String hint = module.hint();
 		if (hint != null) {
-			List<String> lines = wrap(hint, previewW - 8, 1);
-			centered(g, lines.get(0), x + PAD + previewW / 2, bottom - 12 - pickerH, Theme.UI_MUTED);
+			// En petit, sur deux lignes au plus
+			List<String> lines = wrap(hint, previewW - 12, 2, this::smallW);
+			for (int i = 0; i < lines.size(); i++) {
+				String line = lines.get(i);
+				small(g, line, x + PAD + (previewW - smallW(line)) / 2, bottom - pickerH - 8 - (lines.size() - i) * 9, Theme.UI_MUTED);
+			}
 		}
-		if (pickerH > 0) drawAnchorPicker(g, mouseX, mouseY, x + PAD + 6, bottom - pickerH, previewW - 12, module, s);
+		if (pickerH > 0) drawAnchorPicker(g, mouseX, mouseY, x + PAD + 8, bottom - pickerH, previewW - 16, module, s);
 
 		// Options à droite, une ligne par réglage, qui défilent si la fenêtre est petite
-		int ox = x + PAD * 2 + previewW;
-		int ow = x + w - PAD - ox;
+		int cardX = x + PAD + previewW + 5;
+		int cardW = x + w - PAD - cardX;
+		card(g, cardX, top, cardW, bottom - top);
+		int view = bottom - top - 2;
+		// Hauteur des lignes : 4 px au-dessus de la première, le bouton du bas fait 16 px, 4 px en dessous
+		int content = optionRows() * ROW_H + 1;
+		boolean scrolls = content > view;
+		int ox = cardX + 6;
+		int ow = cardW - 12 - (scrolls ? 6 : 0);
 		int cx = ox + 58;
 		int cw = ow - 58;
-		optionsScroll = Mth.clamp(optionsScroll, 0, Math.max(0, optionRows() * ROW_H - (bottom - top)));
+		optionsScroll = Mth.clamp(optionsScroll, 0, Math.max(0, content - view));
 		int oy = top + 4 - optionsScroll;
 
-		g.enableScissor(ox - 2, top, ox + ow + 2, bottom);
-		clip(top, bottom);
+		g.enableScissor(cardX, top + 1, cardX + cardW, bottom - 1);
+		clip(top + 1, bottom - 1);
 
 		label(g, Tr.tr("edit.size"), ox, oy);
 		slider(g, mouseX, mouseY, "slider", cx, oy, cw - 32, (s.scale - 0.5f) / 2.5f,
 			t -> s.scale = Math.round((0.5 + t * 2.5) * 10) / 10f);
-		text(g, String.format("%.1fx", s.scale), ox + ow - 26, oy + 2, accent, false);
+		text(g, String.format("%.1fx", s.scale), ox + ow - 26, oy + 2, Theme.LAGOON, false);
 		oy += ROW_H;
 
 		// Élément du jeu : seule la taille se règle ici, la place dans la disposition
@@ -751,36 +748,39 @@ public class HudMenuScreen extends AloriaScreen {
 
 		label(g, Tr.tr("edit.text"), ox, oy);
 		GlobalSettings global = AloriaHud.config().global();
+		String shadow = Tr.tr("edit.shadow");
+		int swatchEnd;
 		if (global.sameTextColor && !s.ownStyle) {
 			// Couleur commune à tous les modules : la changer ici la change partout
-			int swatchEnd = swatch(g, mouseX, mouseY, "pick:text", cx, oy - 2, global.textColor,
+			swatchEnd = swatch(g, mouseX, mouseY, "pick:text", cx, oy - 2, global.textColor, ox + ow - 30,
 				() -> openPicker(new Picker(Tr.tr("picker.sharedText"), () -> global.textColor, c -> global.textColor = c, false)));
-			text(g, Tr.tr("edit.shared"), swatchEnd + 5, oy + 2, Theme.UI_MUTED, false);
+			String shared = Tr.tr("edit.shared");
+			if (swatchEnd + 5 + w(shared) <= ox + ow - 36 - w(shadow)) text(g, shared, swatchEnd + 5, oy + 2, Theme.UI_MUTED, false);
 		} else {
-			swatch(g, mouseX, mouseY, "pick:text", cx, oy - 2, s.color,
+			swatchEnd = swatch(g, mouseX, mouseY, "pick:text", cx, oy - 2, s.color, ox + ow - 30,
 				() -> openPicker(new Picker(Tr.tr("picker.text"), () -> s.color, c -> s.color = c, false)));
 		}
 		toggle("shadow", g, ox + ow - 24, oy, s.shadow, () -> s.shadow = !s.shadow);
-		String shadow = Tr.tr("edit.shadow");
-		text(g, shadow, ox + ow - 30 - w(shadow), oy + 2, Theme.UI_MUTED, false);
+		// « Ombre » seulement s'il reste la place (fenêtre étroite)
+		if (ox + ow - 30 - w(shadow) >= swatchEnd + 4) text(g, shadow, ox + ow - 30 - w(shadow), oy + 2, Theme.UI_MUTED, false);
 		oy += ROW_H;
 
 		label(g, Tr.tr("edit.background"), ox, oy);
-		swatch(g, mouseX, mouseY, "pick:bg", cx, oy - 2, 0xFF000000 | s.bgColor,
+		swatch(g, mouseX, mouseY, "pick:bg", cx, oy - 2, 0xFF000000 | s.bgColor, ox + ow - 30,
 			() -> openPicker(new Picker(Tr.tr("picker.background"), () -> 0xFF000000 | s.bgColor, c -> s.bgColor = c & 0xFFFFFF, false)));
 		toggle("background", g, ox + ow - 24, oy, s.background, () -> s.background = !s.background);
 		oy += ROW_H;
 
 		label(g, Tr.tr("edit.opacity"), ox, oy);
 		slider(g, mouseX, mouseY, "opacity", cx, oy, cw - 32, s.opacity / 100f, t -> s.opacity = (int) Math.round(t * 20) * 5);
-		text(g, s.opacity + "%", ox + ow - 26, oy + 2, accent, false);
+		text(g, s.opacity + "%", ox + ow - 26, oy + 2, Theme.LAGOON, false);
 		oy += ROW_H;
 
 		label(g, Tr.tr("edit.border"), ox, oy);
-		swatch(g, mouseX, mouseY, "pick:border", cx, oy - 2, s.borderColor,
+		swatch(g, mouseX, mouseY, "pick:border", cx, oy - 2, s.borderColor, ox + ow - 66,
 			() -> openPicker(new Picker(Tr.tr("picker.border"), () -> s.borderColor, c -> s.borderColor = c, true)));
 		buttonWithId("border:-", g, mouseX, mouseY, ox + ow - 62, oy - 2, 16, 16, "-", false, () -> s.borderWidth = Math.max(0, s.borderWidth - 1));
-		centered(g, s.borderWidth + " px", ox + ow - 31, oy + 2, accent);
+		centered(g, s.borderWidth + " px", ox + ow - 31, oy + 2, Theme.LAGOON);
 		buttonWithId("border:+", g, mouseX, mouseY, ox + ow - 16, oy - 2, 16, 16, "+", false, () -> s.borderWidth = Math.min(3, s.borderWidth + 1));
 		oy += ROW_H;
 
@@ -818,44 +818,38 @@ public class HudMenuScreen extends AloriaScreen {
 		g.disableScissor();
 
 		// Barre de défilement quand tous les réglages ne tiennent pas
-		int content = optionRows() * ROW_H;
-		int view = bottom - top;
-		if (content > view) {
-			int trackX = x + w - 6;
-			round(g, trackX, top, 3, view, Theme.UI_TRACK);
-			int thumbH = Math.max(12, view * view / content);
-			int thumbY = top + Math.round((view - thumbH) * optionsScroll / (float) (content - view));
-			round(g, trackX, thumbY, 3, thumbH, accent);
-		}
+		scrollbar(g, cardX + cardW - 6, top + 4, view - 6, content, optionsScroll);
+	}
+
+	/** Carte de la page de réglages : rayon 7, contour fin */
+	private static void card(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		Draw.smooth(g, x, y, w, h, 7, Theme.UI_TILE);
+		Draw.smoothOutline(g, x, y, w, h, 7, true, Theme.UI_LINE);
 	}
 
 	/** Côté d'où le module s'agrandit : neuf points (le losange est celui choisi) et « Automatique » */
 	private void drawAnchorPicker(GuiGraphicsExtractor g, int mouseX, int mouseY, int x, int y, int w, HudModule module, ModuleSettings s) {
-		g.fill(x, y, x + w, y + 1, Theme.UI_LINE);
-		text(g, Tr.tr("edit.anchor"), x, y + 6, Theme.UI_MUTED, false);
-		int gw = 30;
-		int gh = 14;
-		int gx = x + 3;
-		int gy = y + 19;
-		roundOutline(g, gx - 3, gy - 3, gw + 7, gh + 7, Theme.UI_LINE);
+		Draw.line(g, x, y, x + w, Theme.UI_LINE);
+		small(g, Tr.tr("edit.anchor"), x, y + 6, Theme.UI_MUTED);
+		// Neuf points dans une petite case : le gros point bleu est celui choisi
+		int gw = 22;
+		int gh = 11;
+		int gx = x + 7;
+		int gy = y + 22;
+		Draw.smooth(g, gx - 7, gy - 6, gw + 14, gh + 12, 4, Theme.UI_INSET);
 		String active = s.effectiveAnchor();
 		boolean auto = ModuleSettings.AUTO.equals(s.anchor);
 		for (String a : ModuleSettings.ANCHORS) {
-			int px = gx + Math.round(ModuleSettings.fx(a) * gw);
-			int py = gy + Math.round(ModuleSettings.fy(a) * gh);
-			boolean hover = hovered(mouseX, mouseY, px - 4, py - 4, 9, 9);
-			if (a.equals(active)) {
-				int color = auto ? 0xFFFF9AA4 : Theme.CAT_PVP;
-				for (int i = -3; i <= 3; i++) g.fill(px - (3 - Math.abs(i)), py + i, px + (3 - Math.abs(i)) + 1, py + i + 1, color);
-			} else g.fill(px - 1, py - 1, px + 2, py + 2, hover ? Theme.CAT_PVP : Theme.UI_MUTED);
-			onClick("anchor:" + a, px - 4, py - 4, 9, 9, () -> setAnchor(module, s, a));
+			float px = gx + ModuleSettings.fx(a) * gw;
+			float py = gy + ModuleSettings.fy(a) * gh;
+			boolean hover = hovered(mouseX, mouseY, Math.round(px) - 4, Math.round(py) - 4, 9, 9);
+			if (a.equals(active)) Draw.dot(g, px, py, 6, Theme.LAGOON);
+			else Draw.dot(g, px, py, hover ? 4 : 3, hover ? Theme.LAGOON : Theme.UI_MUTED);
+			onClick("anchor:" + a, Math.round(px) - 4, Math.round(py) - 4, 9, 9, () -> setAnchor(module, s, a));
 		}
 		String autoLabel = Tr.tr("layout.autoShort");
-		int aw = Math.min(w - gw - 14, w(autoLabel) + 12);
-		int saved = accent;
-		accent = Theme.CAT_PVP;
-		buttonWithId("anchor:auto", g, mouseX, mouseY, x + w - aw, gy - 1, aw, 16, autoLabel, auto, () -> setAnchor(module, s, ModuleSettings.AUTO));
-		accent = saved;
+		int aw = Math.min(w - gw - 18, w(autoLabel) + 20);
+		buttonWithId("anchor:auto", g, mouseX, mouseY, x + w - aw, gy - 3, aw, 17, autoLabel, auto, () -> setAnchor(module, s, ModuleSettings.AUTO));
 	}
 
 	/** Change le point d'ancrage sans déplacer le module à l'écran */
@@ -870,13 +864,19 @@ public class HudMenuScreen extends AloriaScreen {
 
 	/** Pastille de couleur + code hexadécimal ; un clic ouvre le sélecteur */
 	private int swatch(GuiGraphicsExtractor g, int mouseX, int mouseY, String id, int x, int y, int argb, Runnable open) {
-		int w = 18 + 6 + w("#FFFFFF") + 8;
-		boolean hover = hovered(mouseX, mouseY, x, y, w, 16);
-		round(g, x, y, w, 16, hover ? Theme.UI_CARD_HOVER : Theme.UI_CARD);
-		roundOutline(g, x, y, w, 16, hover ? Theme.mix(Theme.UI_LINE, accent, 0.6f) : Theme.UI_LINE);
-		checker(g, x + 3, y + 3, 18, 10);
-		g.fill(x + 3, y + 3, x + 21, y + 13, argb);
-		text(g, Colors.hex(argb), x + 26, y + 4, Theme.UI_TEXT, false);
+		return swatch(g, mouseX, mouseY, id, x, y, argb, Integer.MAX_VALUE, open);
+	}
+
+	/** Sans le code si la pastille dépasserait limit (fenêtre étroite) */
+	private int swatch(GuiGraphicsExtractor g, int mouseX, int mouseY, String id, int x, int y, int argb, int limit, Runnable open) {
+		boolean code = x + 18 + 6 + w("#FFFFFF") + 8 <= limit;
+		int w = code ? 18 + 6 + w("#FFFFFF") + 8 : 24;
+		float hover = animate(id, hovered(mouseX, mouseY, x, y, w, 16));
+		Draw.smooth(g, x, y, w, 16, BUTTON_RADIUS, Theme.mix(Theme.UI_CARD, Theme.UI_CARD_HOVER, hover));
+		Draw.smoothOutline(g, x, y, w, 16, BUTTON_RADIUS, true, Theme.mix(Theme.UI_LINE, Theme.UI_LINE_HOVER, hover));
+		if ((argb >>> 24) < 0xFF) checker(g, x + 4, y + 4, 16, 8);
+		Draw.smooth(g, x + 3, y + 3, 18, 10, 3, argb);
+		if (code) text(g, Colors.hex(argb), x + 26, y + 4, Theme.UI_TEXT, false);
 		onClick(id, x, y, w, 16, open);
 		return x + w;
 	}
@@ -903,22 +903,19 @@ public class HudMenuScreen extends AloriaScreen {
 		int ph = 22 + sh + 6 + 8 + 8 + (p.alpha ? 12 : 0) + 20 + 22;
 		int px = wx + (ww - pw) / 2;
 		int py = wy + (wh - ph) / 2;
-		round(g, px, py, pw, ph, 0xF50C0F1A);
-		roundOutline(g, px, py, pw, ph, Theme.mix(Theme.UI_LINE, accent, 0.6f));
+		Draw.smooth(g, px, py, pw, ph, 9, 0xF8102436);
+		Draw.smoothOutline(g, px, py, pw, ph, 9, true, Theme.withAlpha(Theme.LAGOON, 0x99));
 		onClick("picker:panel", px, py, pw, ph, () -> {
 		});
-		text(g, bold(p.title), px + 10, py + 8, Theme.WHITE, false);
+		text(g, p.title, px + 10, py + 8, Theme.UI_TITLE, false);
 
-		// Carré saturation (horizontal) × luminosité (vertical)
+		// Carré saturation (horizontal) × luminosité (vertical), coins arrondis
 		int sx = px + 10;
 		int sy = py + 22;
-		for (int i = 0; i < sw; i++) {
-			int top = 0xFF000000 | Colors.hsvToRgb(p.h, i / (float) (sw - 1), 1f);
-			g.fillGradient(sx + i, sy, sx + i + 1, sy + sh, top, 0xFF000000);
-		}
-		int cx = sx + Math.round(p.s * (sw - 1));
-		int cy = sy + Math.round((1 - p.v) * (sh - 1));
-		roundOutline(g, cx - 3, cy - 3, 7, 7, 0xFFFFFFFF);
+		Draw.roundedStrip(g, sx, sy, sw, sh, 4, t -> new int[] {0xFF000000 | Colors.hsvToRgb(p.h, t, 1f), 0xFF000000});
+		float cx = sx + p.s * (sw - 1);
+		float cy = sy + (1 - p.v) * (sh - 1);
+		Draw.smoothOutline(g, cx - 3.5f, cy - 3.5f, 7, 7, 3.5f, false, 0xFFFFFFFF);
 		onDrag("picker:sv", sx, sy, sw, sh, (fx, fy) -> {
 			p.s = fx;
 			p.v = 1 - fy;
@@ -928,9 +925,12 @@ public class HudMenuScreen extends AloriaScreen {
 
 		// Barre des teintes
 		int hy = sy + sh + 6;
-		for (int i = 0; i < sw; i++) g.fill(sx + i, hy, sx + i + 1, hy + 8, 0xFF000000 | Colors.hsvToRgb(i / (float) (sw - 1), 1f, 1f));
-		int hx = sx + Math.round(p.h * (sw - 1));
-		g.fill(hx - 1, hy - 2, hx + 2, hy + 10, 0xFFFFFFFF);
+		Draw.roundedStrip(g, sx, hy, sw, 8, 4, t -> {
+			int c = 0xFF000000 | Colors.hsvToRgb(t, 1f, 1f);
+			return new int[] {c, c};
+		});
+		float hx = sx + p.h * (sw - 1);
+		Draw.smooth(g, hx - 2, hy - 2, 4, 12, 2, 0xFFFFFFFF);
 		onDrag("picker:hue", sx, hy - 2, sw, 12, (fx, fy) -> {
 			p.h = fx;
 			p.apply();
@@ -940,11 +940,15 @@ public class HudMenuScreen extends AloriaScreen {
 		int by = hy + 16;
 		// Barre de transparence (bordure uniquement)
 		if (p.alpha) {
-			checker(g, sx, by, sw, 6);
-			int rgb = Colors.hsvToRgb(p.h, p.s, p.v);
-			for (int i = 0; i < sw; i++) g.fill(sx + i, by, sx + i + 1, by + 6, Theme.withAlpha(rgb, Math.round(i * 255f / (sw - 1))));
-			int ax = sx + Math.round(p.a / 255f * (sw - 1));
-			g.fill(ax - 1, by - 2, ax + 2, by + 8, 0xFFFFFFFF);
+			int rgb = 0xFF000000 | Colors.hsvToRgb(p.h, p.s, p.v);
+			// Rayures grises sous la couleur (mélangées ici pour garder les bouts arrondis)
+			Draw.roundedStrip(g, sx, by, sw, 6, 3, t -> {
+				int i = Math.round(t * (sw - 1));
+				int c = Theme.mix((i / 3) % 2 == 0 ? 0xFF9A9A9A : 0xFFD0D0D0, rgb, t);
+				return new int[] {c, c};
+			});
+			float ax = sx + p.a / 255f * (sw - 1);
+			Draw.smooth(g, ax - 2, by - 2, 4, 10, 2, 0xFFFFFFFF);
 			onDrag("picker:alpha", sx, by - 2, sw, 10, (fx, fy) -> {
 				p.a = Math.round(fx * 255);
 				p.apply();
@@ -958,8 +962,8 @@ public class HudMenuScreen extends AloriaScreen {
 			int c = Theme.PALETTE[i];
 			int x0 = rx + (i % 2) * 18;
 			int y0 = sy + (i / 2) * 18;
-			round(g, x0, y0, 14, 14, c);
-			if ((p.argb() & 0xFFFFFF) == (c & 0xFFFFFF)) roundOutline(g, x0 - 2, y0 - 2, 18, 18, 0xFFFFFFFF);
+			Draw.smooth(g, x0, y0, 14, 14, 4, c);
+			if ((p.argb() & 0xFFFFFF) == (c & 0xFFFFFF)) Draw.smoothOutline(g, x0 - 2, y0 - 2, 18, 18, 5, false, 0xFFFFFFFF);
 			onClick("preset:" + i, x0, y0, 14, 14, () -> {
 				p.load((p.a << 24) | (c & 0xFFFFFF));
 				p.apply();
@@ -969,16 +973,16 @@ public class HudMenuScreen extends AloriaScreen {
 
 		// Couleurs récentes
 		String recentLabel = Tr.tr("picker.recent");
-		text(g, recentLabel, sx, by + 3, Theme.UI_MUTED, false);
-		int rcx = sx + w(recentLabel) + 8;
+		small(g, recentLabel, sx, by + 3, Theme.UI_MUTED);
+		int rcx = sx + smallW(recentLabel) + 8;
 		var recent = AloriaHud.config().global().recentColors;
 		if (recent == null || recent.isEmpty()) text(g, Tr.tr("picker.none"), rcx, by + 3, 0x80FFFFFF, false);
 		else {
 			for (int i = 0; i < recent.size(); i++) {
 				int c = recent.get(i);
 				int x0 = rcx + i * 16;
-				checker(g, x0, by + 1, 12, 12);
-				round(g, x0, by + 1, 12, 12, c);
+				if ((c >>> 24) < 0xFF) checker(g, x0 + 1, by + 2, 10, 10);
+				Draw.smooth(g, x0, by + 1, 12, 12, 3, c);
 				onClick("recent:" + i, x0, by + 1, 12, 12, () -> {
 					p.load(p.alpha ? c : 0xFF000000 | c);
 					p.apply();
@@ -989,16 +993,19 @@ public class HudMenuScreen extends AloriaScreen {
 		by += 20;
 
 		// Aperçu, code couleur à taper, validation
-		checker(g, sx, by, 18, 12);
-		g.fill(sx, by, sx + 18, by + 12, p.argb());
-		text(g, "#", sx + 24, by + 2, Theme.UI_TEXT, false);
+		// Champ : pastille de la couleur, « # » et le code à taper
+		int fw = 24 + w("#") + w("FFFFFF") + 10;
+		boolean focused = hexBox != null && hexBox.isFocused();
+		Draw.smooth(g, sx, by - 2, fw, 16, BUTTON_RADIUS, Theme.UI_INSET);
+		Draw.smoothOutline(g, sx, by - 2, fw, 16, BUTTON_RADIUS, true, focused ? Theme.LAGOON : Theme.UI_LINE);
+		if ((p.argb() >>> 24) < 0xFF) checker(g, sx + 4, by + 1, 14, 10);
+		Draw.smooth(g, sx + 3, by + 1, 16, 10, 3, p.argb());
+		text(g, "#", sx + 23, by + 2, Theme.UI_TEXT, false);
 		if (hexBox != null) {
-			round(g, sx + 31, by - 2, 50, 16, Theme.UI_INSET);
-			roundOutline(g, sx + 31, by - 2, 50, 16, hexBox.isFocused() ? accent : Theme.UI_LINE);
-			hexBox.setX(sx + 35);
+			hexBox.setX(sx + 23 + w("#"));
 			hexBox.setY(by + 2);
 		}
-		if (p.alpha) text(g, Math.round(p.a / 2.55f) + " %", sx + 86, by + 2, Theme.UI_TEXT, false);
+		if (p.alpha) text(g, Math.round(p.a / 2.55f) + " %", sx + fw + 6, by + 2, Theme.UI_TEXT, false);
 		button(g, mouseX, mouseY, px + pw - 46, by - 2, 36, 16, "OK", true, this::closePicker);
 	}
 

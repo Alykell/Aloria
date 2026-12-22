@@ -177,7 +177,8 @@ public final class Modules {
 
 		@Override
 		public ModuleSettings defaults() {
-			return new ModuleSettings(false, 1f, 0.17f);
+			// Sous « Heure du jeu » : Reach occupe déjà la place 0.17
+			return new ModuleSettings(false, 1f, 0.29f);
 		}
 
 		@Override

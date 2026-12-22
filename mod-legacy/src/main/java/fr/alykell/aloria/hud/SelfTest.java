@@ -86,6 +86,8 @@ public final class SelfTest {
 	}
 
 	private static boolean screenshot(MinecraftClient mc, String name) {
+		// Menu encore en fondu d'ouverture : réessayé à l'image suivante
+		if (mc.currentScreen instanceof AloriaScreen && !((AloriaScreen) mc.currentScreen).settled()) return false;
 		// Capture dans le dossier du test (ScreenshotUtils écrit dans <dossier>/screenshots/<nom>)
 		ScreenshotUtils.saveScreenshot(output, name + ".png", mc.width, mc.height, mc.getFramebuffer());
 		log("capture " + name);
@@ -167,6 +169,70 @@ public final class SelfTest {
 		});
 	}
 
+	// ---------------------------------------------------------------- mesure des FPS (-Daloriahud.selftest.perf=1)
+
+	private static int perfSum;
+	private static int perfCount;
+
+	/** FPS moyens sur huit secondes (compteur du jeu, relevé chaque seconde), sans limite ni synchronisation verticale */
+	private static void measure(final MinecraftClient mc, final String what) {
+		add("stabiliser " + what, 60, () -> {
+			perfSum = 0;
+			perfCount = 0;
+			return true;
+		});
+		for (int i = 0; i < 8; i++) {
+			add("mesure " + what, 20, () -> {
+				perfSum += MinecraftClient.getCurrentFps();
+				perfCount++;
+				return true;
+			});
+		}
+		add("fin de mesure " + what, 0, () -> {
+			double fps = perfSum / (double) Math.max(1, perfCount);
+			log(String.format(java.util.Locale.ROOT, "FPS %s : %.1f (%.2f ms)", what, fps, 1000 / fps));
+			return true;
+		});
+	}
+
+	private static void addPerfSteps(final MinecraftClient mc) {
+		add("préparation", 40, () -> {
+			mc.options.maxFramerate = 260;
+			mc.options.vsync = false;
+			org.lwjgl.opengl.Display.setVSyncEnabled(false);
+			for (HudModule m : AloriaHud.modules()) AloriaHud.config().get(m).enabled = !m.id().equals("chat") && !m.id().equals("bossbar");
+			mc.player.pitch = 12f;
+			mc.setScreen(null);
+			return true;
+		});
+		for (int round = 1; round <= 2; round++) {
+			final int r = round;
+			add("fermer", 0, () -> {
+				mc.setScreen(null);
+				return true;
+			});
+			measure(mc, "en jeu, tous les modules (" + r + ")");
+			add("menu Tous", 0, () -> {
+				mc.setScreen(new HudMenuScreen(null));
+				return true;
+			});
+			measure(mc, "menu Tous (" + r + ")");
+			add("menu réglages", 0, () -> {
+				HudModule fps = null;
+				for (HudModule m : AloriaHud.modules()) if (m.id().equals("fps")) fps = m;
+				mc.setScreen(new HudMenuScreen(null, fps));
+				return true;
+			});
+			measure(mc, "menu réglages (" + r + ")");
+		}
+		add("fin", 5, () -> {
+			mc.setScreen(null);
+			log("TERMINÉ : mesure des FPS");
+			mc.scheduleStop();
+			return true;
+		});
+	}
+
 	public static void init() {
 		output = new File(System.getProperty("aloriahud.selftest"));
 		output.mkdirs();
@@ -191,6 +257,10 @@ public final class SelfTest {
 			return true;
 		});
 		add("joueur soigné", 10, () -> check("le joueur du test est en vie (" + mc.player.getHealth() + ")", mc.player.getHealth() > 0));
+		if (System.getProperty("aloriahud.selftest.perf") != null) {
+			addPerfSteps(mc);
+			return;
+		}
 		add("premier lancement : seul FPS actif", 0, () -> {
 			mc.setScreen(null);
 			boolean onlyFps = true;
@@ -462,7 +532,7 @@ public final class SelfTest {
 		add("capture Visuel main", 3, () -> screenshot(mc, "10-visuel-main"));
 		add("retour au menu (Rendu)", 2, () -> {
 			Visual.settings().mainHand = new VisualSettings.HandTransform();
-			return click(mc, "visual:back");
+			return click(mc, "btn:" + Tr.tr("menu.back"));
 		});
 		add("luminosité max", 3, () -> click(mc, "toggle:fullbright"));
 		add("capture luminosité", 5, () -> {

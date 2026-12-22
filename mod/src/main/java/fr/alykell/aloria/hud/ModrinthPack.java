@@ -288,6 +288,32 @@ public final class ModrinthPack {
 		return matching;
 	}
 
+	/** Dernier zip téléchargé de ce pack dans resourcepacks/, ou null */
+	public @Nullable Path zip() {
+		if (filePrefix.isEmpty()) return null;
+		Path packs = Minecraft.getInstance().gameDirectory.toPath().resolve("resourcepacks");
+		try (var files = Files.list(packs)) {
+			return files.filter(f -> f.getFileName().toString().startsWith(filePrefix) && f.toString().endsWith(".zip"))
+				.max(java.util.Comparator.comparingLong(f -> f.toFile().lastModified())).orElse(null);
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	/** Contenu d'une adresse (API de Modrinth), ou null */
+	static byte @Nullable [] fetch(String url) {
+		try {
+			HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build();
+			HttpResponse<byte[]> response = http.send(request(url), HttpResponse.BodyHandlers.ofByteArray());
+			return response.statusCode() == 200 ? response.body() : null;
+		} catch (IOException e) {
+			return null;
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			return null;
+		}
+	}
+
 	private static HttpRequest request(String url) {
 		return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60))
 			.header("User-Agent", "Alykell/Aloria-HUD (github.com/Alykell/Aloria)").build();

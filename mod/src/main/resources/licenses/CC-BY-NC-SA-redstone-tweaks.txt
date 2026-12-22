@@ -1,0 +1,4 @@
+textures/ui/packs/redstone.png : image du pack « Redstone Tweaks » de RexxStone (https://modrinth.com/resourcepack/redstone-tweaks),
+reprise telle quelle pour illustrer ce pack dans le menu d'Aloria HUD.
+Licence : Creative Commons Attribution - Pas d'utilisation commerciale - Partage dans les mêmes conditions 4.0
+(CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/

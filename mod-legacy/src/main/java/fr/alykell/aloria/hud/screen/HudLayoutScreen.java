@@ -76,10 +76,11 @@ public class HudLayoutScreen extends AloriaScreen {
 			if (!placed(module)) continue;
 			ModuleSettings s = settings(module);
 			Bounds b = bounds(module);
-			if (module == hovered || module == selected) round(g, b.x - 2, b.y - 2, b.width + 4, b.height + 4, 0x205CC8E0);
+			float light = animate("module:" + module.id(), module == hovered || module == selected);
+			if (light > 0) Draw.smooth(g, b.x - 2, b.y - 2, b.width + 4, b.height + 4, 4, Theme.withAlpha(Theme.LAGOON, Math.round(0x22 * light)));
 			HudRenderer.drawModule(g, client, module, s, b, true);
-			int outline = module == selected ? Theme.LAGOON : module == hovered ? 0xB0FFFFFF : 0x40FFFFFF;
-			roundOutline(g, b.x - 2, b.y - 2, b.width + 4, b.height + 4, outline);
+			int outline = module == selected ? Theme.LAGOON : Theme.mix(0x40FFFFFF, 0xB0FFFFFF, light);
+			Draw.smoothOutline(g, b.x - 2, b.y - 2, b.width + 4, b.height + 4, 4, module != selected, outline);
 		}
 
 		for (int[] guide : guides) {
@@ -90,28 +91,35 @@ public class HudLayoutScreen extends AloriaScreen {
 		if (hovered != null && dragging == null) {
 			Bounds b = bounds(hovered);
 			String name = hovered.name();
-			int tw = w(name) + 8;
+			int tw = smallW(name) + 12;
 			int ty = b.y > 16 ? b.y - 15 : b.y + b.height + 4;
-			round(g, b.x - 2, ty, tw, 12, Theme.UI_PANEL);
-			text(g, name, b.x + 2, ty + 2, Theme.LAGOON, false);
+			Draw.smooth(g, b.x - 2, ty, tw, 12, 6, Theme.UI_PANEL);
+			small(g, name, b.x + 4, ty + 2, Theme.LAGOON);
 		}
 
 		if (selected != null && placed(selected) && dragging == null && selected.fixedAnchor() == null) drawAnchor(g, mouseX, mouseY, selected);
 
 		// Barre d'outils en bas au centre, au-dessus de la barre d'objets
 		String hint = Tr.tr("layout.hint");
-		int barW = w(hint) + 24 + 70;
+		String done = Tr.tr("layout.done");
+		int doneW = w(done) + 24;
+		int barW = 12 + w(hint) + 12 + doneW + 3;
 		int bx = (width - barW) / 2;
 		int by = height - 70;
-		round(g, bx, by, barW, 22, Theme.UI_PANEL);
-		roundOutline(g, bx, by, barW, 22, Theme.UI_LINE);
-		text(g, hint, bx + 10, by + 7, Theme.UI_TEXT, false);
-		button(g, mouseX, mouseY, bx + barW - 68, by + 2, 64, 18, Tr.tr("layout.done"), true, this::onClose);
+		bar(g, bx, by, barW, 24);
+		text(g, hint, bx + 12, by + 8, Theme.UI_TEXT, false);
+		button(g, mouseX, mouseY, bx + barW - doneW - 3, by + 3, doneW, 18, done, true, this::onClose);
 	}
 
-	/** Les neuf points autour du module choisi : le losange rouge est le côté d'où il s'agrandit */
-	private void drawAnchor(G g, int mouseX, int mouseY, final HudModule module) {
-		final ModuleSettings s = settings(module);
+	/** Barre en pilule (aide, réglage de l'ancrage) */
+	private static void bar(G g, int x, int y, int w, int h) {
+		Draw.smooth(g, x, y, w, h, h / 2f, Theme.UI_PANEL);
+		Draw.smoothOutline(g, x, y, w, h, h / 2f, true, Theme.UI_LINE);
+	}
+
+	/** Les neuf points autour du module choisi : le gros point bleu est le côté d'où il s'agrandit */
+	private void drawAnchor(G g, int mouseX, int mouseY, HudModule module) {
+		ModuleSettings s = settings(module);
 		Bounds b = bounds(module);
 		String active = s.effectiveAnchor();
 		boolean auto = ModuleSettings.AUTO.equals(s.anchor);
@@ -119,14 +127,18 @@ public class HudLayoutScreen extends AloriaScreen {
 		int by = b.y - 2;
 		int bw = b.width + 4;
 		int bh = b.height + 4;
-		for (final String a : ModuleSettings.ANCHORS) {
-			int px = bx + Math.round(ModuleSettings.fx(a) * (bw - 1));
-			int py = by + Math.round(ModuleSettings.fy(a) * (bh - 1));
+		for (String a : ModuleSettings.ANCHORS) {
+			float fx = bx + ModuleSettings.fx(a) * bw;
+			float fy = by + ModuleSettings.fy(a) * bh;
+			int px = Math.round(fx);
+			int py = Math.round(fy);
 			boolean hover = hovered(mouseX, mouseY, px - 4, py - 4, 9, 9);
-			if (a.equals(active)) diamond(g, px, py, 4, auto ? 0xFFFF9AA4 : Theme.CAT_PVP);
-			else {
-				g.fill(px - 2, py - 2, px + 3, py + 3, 0xC0000000);
-				g.fill(px - 1, py - 1, px + 2, py + 2, hover ? Theme.CAT_PVP : Theme.WHITE);
+			if (a.equals(active)) {
+				Draw.dot(g, fx, fy, 9, 0x99000000);
+				Draw.dot(g, fx, fy, 7, Theme.LAGOON);
+			} else {
+				Draw.dot(g, fx, fy, 6, 0x80000000);
+				Draw.dot(g, fx, fy, hover ? 5 : 4, hover ? Theme.LAGOON : Theme.WHITE);
 			}
 			onClick("anchor:" + a, px - 4, py - 4, 9, 9, () -> {
 				Bounds now = bounds(module);
@@ -139,32 +151,16 @@ public class HudLayoutScreen extends AloriaScreen {
 		String v = Tr.tr(active.charAt(0) == 't' ? "layout.grow.down" : active.charAt(0) == 'b' ? "layout.grow.up" : "layout.grow.both");
 		String info = module.name() + " · " + Tr.tr("layout.grows", h, v) + (auto ? " " + Tr.tr("layout.autoTag") : "");
 		String autoLabel = Tr.tr("layout.auto");
-		int aw = w(autoLabel) + 14;
-		int barW = w(info) + 24 + aw;
+		int aw = w(autoLabel) + 20;
+		int barW = 12 + w(info) + 10 + aw + 3;
 		int x0 = (width - barW) / 2;
-		int y0 = height - 96;
-		round(g, x0, y0, barW, 20, Theme.UI_PANEL);
-		roundOutline(g, x0, y0, barW, 20, Theme.UI_LINE);
-		text(g, info, x0 + 8, y0 + 6, Theme.UI_TEXT, false);
-		int saved = accent;
-		accent = Theme.CAT_PVP;
-		buttonWithId("anchor:auto", g, mouseX, mouseY, x0 + barW - aw - 3, y0 + 2, aw, 16, autoLabel, auto, () -> {
+		int y0 = height - 98;
+		bar(g, x0, y0, barW, 22);
+		text(g, info, x0 + 12, y0 + 7, Theme.UI_TEXT, false);
+		buttonWithId("anchor:auto", g, mouseX, mouseY, x0 + barW - aw - 3, y0 + 3, aw, 16, autoLabel, false, () -> {
 			Bounds now = bounds(module);
 			s.setAnchor(ModuleSettings.AUTO, now.x, now.y, now.width, now.height, width, height);
 		});
-		accent = saved;
-	}
-
-	/** Losange plein centré sur (x, y) */
-	private static void diamond(G g, int x, int y, int r, int color) {
-		for (int i = -r; i <= r; i++) {
-			int half = r - Math.abs(i);
-			g.fill(x - half - 1, y + i - 1, x + half + 2, y + i + 2, 0xC0000000);
-		}
-		for (int i = -r; i <= r; i++) {
-			int half = r - Math.abs(i);
-			g.fill(x - half, y + i, x + half + 1, y + i + 1, color);
-		}
 	}
 
 	@Override

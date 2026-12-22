@@ -52,7 +52,12 @@ public final class Fonts {
 	private static Style style(String font, boolean bold) {
 		String id = valid(font);
 		if (id.equals(MINECRAFT)) return Style.EMPTY.withBold(bold);
-		Identifier file = Identifier.fromNamespaceAndPath(AloriaHud.MOD_ID, bold ? id + "_bold" : id);
+		return file(bold ? id + "_bold" : id);
+	}
+
+	/** Style d'une police de assets/aloriahud/font */
+	private static Style file(String name) {
+		Identifier file = Identifier.fromNamespaceAndPath(AloriaHud.MOD_ID, name);
 		//#if MC >= 12109
 		return Style.EMPTY.withFont(new FontDescription.Resource(file));
 		//#else
@@ -74,11 +79,34 @@ public final class Fonts {
 	}
 
 	public static void draw(GuiGraphicsExtractor g, Minecraft mc, String font, String text, int x, int y, int color, boolean shadow) {
-		g.text(mc.font, text(font, text), x, y, color, shadow);
+		if (Gfx.opacity > 0.05f) g.text(mc.font, text(font, text), x, y, Gfx.fade(color), shadow);
 	}
 
 	public static void centered(GuiGraphicsExtractor g, Minecraft mc, String font, String text, int x, int y, int color) {
-		g.centeredText(mc.font, text(font, text), x, y, color);
+		if (Gfx.opacity > 0.05f) g.centeredText(mc.font, text(font, text), x, y, Gfx.fade(color));
+	}
+
+	/** Texte des menus : Nunito y est un peu plus grasse (fichiers nunito_menu), les autres polices restent telles quelles */
+	public static Component menuText(String text) {
+		return menuText(text, "");
+	}
+
+	/** Petits textes des menus (8 au lieu de 9,5) */
+	public static Component menuSmall(String text) {
+		return menuText(text, "_small");
+	}
+
+	private static Component menuText(String text, String suffix) {
+		String id = valid(menu());
+		if (id.equals(MINECRAFT)) return text(id, text);
+		return Component.literal(text).withStyle(file((id.equals("nunito") ? "nunito_menu" : id) + suffix));
+	}
+
+	/** Titres des menus : la police choisie, en gras et plus grande pour Nunito */
+	public static Component title(String text) {
+		String id = valid(menu());
+		if (!id.equals("nunito")) return bold(id, text);
+		return Component.literal(text).withStyle(file("nunito_title"));
 	}
 
 	/** Police des menus Aloria */
