@@ -1,0 +1,81 @@
+{
+	"providers": [
+		{
+			"type": "space",
+			"advances": {
+				"\ue2f0": 3,
+				"\ue2f1": 2,
+				"\ue2f3": 4,
+				"\ue2f6": 2,
+				"\ue2f7": 3
+			}
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue200"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue201"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue202"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue203"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue204"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue205"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/icone12.png",
+			"height": 12,
+			"ascent": -126500,
+			"chars": [
+				"\ue206"
+			]
+		},
+		{
+			"type": "reference",
+			"id": "minecraft:default"
+		}
+	]
+}

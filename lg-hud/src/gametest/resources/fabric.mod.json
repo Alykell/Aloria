@@ -7,7 +7,8 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"fr.alykell.lghud.test.SpyTest",
-			"fr.alykell.lghud.test.BoostersTest"
+			"fr.alykell.lghud.test.BoostersTest",
+			"fr.alykell.lghud.test.EggTest"
 		]
 	},
 	"depends": {

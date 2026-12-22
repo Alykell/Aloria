@@ -151,7 +151,7 @@ public final class Boosters {
 		return Spy.folder().resolve("boosters-" + mc.player.getUUID() + ".json");
 	}
 
-	private static DynamicOps<JsonElement> ops(Minecraft mc) {
+	static DynamicOps<JsonElement> ops(Minecraft mc) {
 		return mc.level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
 	}
 
@@ -201,7 +201,7 @@ public final class Boosters {
 	}
 
 	/** Identifiant ItemsAdder de l'objet, ou null pour un objet ordinaire */
-	private static String itemId(ItemStack stack) {
+	static String itemId(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null) return null;
 		var tag = data.copyTag().getCompoundOrEmpty("itemsadder");

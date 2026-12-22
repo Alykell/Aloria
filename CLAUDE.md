@@ -73,6 +73,8 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
   d'Aloria HUD dont LG-HUD a besoin doit d'abord être publiée.
 - `Boosters` : boosters de `/boosters` dans le module Effets (`EffectsModule.addSource`), par identifiant ItemsAdder ; départ par le
   message du chat, recalage par le menu, heures de fin dans `<profil>/lg-hud/boosters-<uuid>.json` (le temps s'écoule hors ligne).
+- `Egg` (œuf dans l'inkubatar : chat, menu, texte flottant ; `oeuf-<uuid>.json`) et `EggBar` : case ajoutée au bout de la barre du haut
+  (nom de boss bar MythicHUD, 4 couches centrées par des espaces négatifs), objet dessiné à la place de l'icône ; test avec de fausses polices.
 - `Spy` (`/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
   Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2`.

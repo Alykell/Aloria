@@ -22,6 +22,7 @@ public class SpyTest implements FabricClientGameTest {
 		"bossbar set lg:test players @a",
 		"title @a title \"TitreTest\"",
 		"title @a actionbar {\"text\":\"ActionTest\",\"font\":\"lg:icones\"}",
+		"summon minecraft:text_display ~ ~2 ~1 {text:\"HologrammeTest 47:12\"}",
 		"effect give @a minecraft:speed 60 1",
 		"give @a minecraft:apple[minecraft:custom_name=\"SaladeTest\",minecraft:item_model=\"minecraft:carrot\"] 2",
 		"setblock ~ ~ ~2 minecraft:chest{Items:[{Slot:3b,id:\"minecraft:diamond\",count:5}]}"
@@ -44,7 +45,8 @@ public class SpyTest implements FabricClientGameTest {
 			String text = read();
 			for (String expected : List.of("CHAT : 认 Vous venez de manger une salade", "TitreBoard", "[7] LigneBoard", "BarreTest",
 				"TITRE : TitreTest", "ActionTest", "lg:icones", "minecraft:speed niveau 2", "SaladeTest", "minecraft:item_model",
-				"MENU : ", "[3] Diamond")) {
+				"MENU : ", "[3] Diamond",
+				"HologrammeTest 47:12", "largeur totale ")) {
 				if (!text.contains(expected)) throw new AssertionError("Absent du fichier de l'espion : " + expected + "\n" + text);
 			}
 			System.out.println("[lghud-test] OK\n" + text);

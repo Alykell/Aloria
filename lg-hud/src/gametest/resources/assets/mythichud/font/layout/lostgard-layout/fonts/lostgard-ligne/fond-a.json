@@ -1,0 +1,248 @@
+{
+	"providers": [
+		{
+			"type": "space",
+			"advances": {
+				"\ue2f0": 3,
+				"\ue2f1": 2,
+				"\ue2f3": 4,
+				"\ue2f6": 2,
+				"\ue2f7": 3
+			}
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"0"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"1"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"2"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"3"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"4"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"5"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"6"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"7"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"8"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"9"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"/"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"h"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"m"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"n"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"s"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond5.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"M"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond1.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"i"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond1.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"."
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond1.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				":"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue200"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue201"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue202"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue203"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue204"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue205"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "mythichud:font/fond12.png",
+			"height": 13,
+			"ascent": 10,
+			"chars": [
+				"\ue206"
+			]
+		}
+	]
+}
