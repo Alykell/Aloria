@@ -42,3 +42,12 @@ tasks.withType(JavaCompile).configureEach {
 loom.runs.configureEach {
 	if (it.name == 'clientGameTest') it.vmArgs '-Dlghud.partout=true', '-Dlghud.espion=true'
 }
+
+// LGHUD_TEST=Pets : ne lance que PetsTest
+tasks.named('processGametestResources') {
+	def only = providers.environmentVariable('LGHUD_TEST').getOrElse('')
+	inputs.property('only', only)
+	filesMatching('fabric.mod.json') {
+		if (only) filter { line -> line.replaceAll(/"fr\.alykell\.lghud\.test\.\w+",?/) { it.contains(".${only}Test\"") ? it.replace(',', '') : '' } }
+	}
+}

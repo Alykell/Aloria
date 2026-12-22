@@ -75,9 +75,14 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
   publiée avec le launcher installé, remplacer le jar de `Programs/Aloria/resources/mods`. Nouvelle version de Minecraft : `LG_HUD_MC_VERSIONS`.
 - `Boosters` : boosters de `/boosters` dans le module Effets (`EffectsModule.addSource`), par identifiant ItemsAdder ; départ par le
   message du chat, recalage par le menu, heures de fin dans `<profil>/lg-hud/boosters-<uuid>.json` (le temps s'écoule hors ligne).
-- `Egg` (œuf dans l'inkubatar : chat, menu, texte flottant ; `oeuf-<uuid>.json`) et `EggBar` : case ajoutée au bout de la barre du haut
+- `Egg` (œuf dans l'inkubatar : chat, menu, texte flottant ; `oeuf-<uuid>.json`) et `TopBar` : case ajoutée au bout de la barre du haut
   (nom de boss bar MythicHUD, 4 couches centrées par des espaces négatifs), objet dessiné à la place de l'icône ; test avec de fausses polices.
+- `Pets` (expéditions et niniche, `familiers-<uuid>.json`) : autres cases de `TopBar`, couleur = nombre restant (3 rouge, 2 orange, 1 jaune, fini vert).
+  Le texte flottant des expéditions ne donne que le **premier** retour, celui de la niniche le dernier ; les départs viennent du chat.
+- `OptionsScreen` : bouton LG-HUD ajouté dans `/options` et son sous-menu (`Options`, `options.json`), rien n'est envoyé au serveur ;
+  `PackItems` : textures du pack (boutons, logo, Griffor pour la niniche), numéros relevés ou objet vu en jeu.
 - `Spy` (`/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
+- Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
   Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2` (+ `ALORIA_TEST_LGHUD_CAPTURE=<dossier>`).
 

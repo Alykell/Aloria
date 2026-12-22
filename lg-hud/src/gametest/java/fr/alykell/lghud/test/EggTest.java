@@ -1,7 +1,7 @@
 package fr.alykell.lghud.test;
 
 import fr.alykell.lghud.Egg;
-import fr.alykell.lghud.EggBar;
+import fr.alykell.lghud.TopBar;
 import fr.alykell.lghud.mixin.BossOverlayAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 public class EggTest implements FabricClientGameTest {
 	private static final String EGG = "\"minecraft:custom_name\":\"Oeuf magique\",\"minecraft:item_model\":\"minecraft:turtle_egg\","
 		+ "\"minecraft:custom_data\":{itemsadder:{namespace:\"myitems\",id:\"enchanchouette_egg\"}}";
-	private static final String SHORT = "\ue2f6\ue2f0\ue200\ue2f3412\ue2f1\ue2f7\ue2f6\ue2f0\ue201\ue2f35M\ue2f1\ue2f7";
-	private static final String LONG = SHORT + "\ue2f6\ue2f0\ue206\ue2f398/100\ue2f1\ue2f7\ue2f6\ue2f0\ue203\ue2f31h51min\ue2f1\ue2f7\ue2f6\ue2f0\ue205\ue2f314:59\ue2f1\ue2f7";
+	static final String SHORT = "\ue2f6\ue2f0\ue200\ue2f3412\ue2f1\ue2f7\ue2f6\ue2f0\ue201\ue2f35M\ue2f1\ue2f7";
+	static final String LONG = SHORT + "\ue2f6\ue2f0\ue206\ue2f398/100\ue2f1\ue2f7\ue2f6\ue2f0\ue203\ue2f31h51min\ue2f1\ue2f7\ue2f6\ue2f0\ue205\ue2f314:59\ue2f1\ue2f7";
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -70,7 +70,7 @@ public class EggTest implements FabricClientGameTest {
 	}
 
 	/** Le nom de la barre de boss tel que Lostgard l'envoie : 4 couches de même largeur, centrées et ramenées à zéro */
-	private static void bar(ClientGameTestContext context, TestSingleplayerContext world, String line) {
+	static void bar(ClientGameTestContext context, TestSingleplayerContext world, String line) {
 		int width = context.computeOnClient(mc -> mc.font.width(Component.literal(line).withStyle(s -> s.withFont(
 			new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.parse("mythichud:layout/lostgard-layout/fonts/lostgard-ligne/texte"))))));
 		StringBuilder json = new StringBuilder("[\"\"");
@@ -83,7 +83,7 @@ public class EggTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
-	private static void menu(ClientGameTestContext context, TestSingleplayerContext world, String item) {
+	static void menu(ClientGameTestContext context, TestSingleplayerContext world, String item) {
 		run(world, "setblock ~ ~ ~2 minecraft:air");
 		run(world, "setblock ~ ~ ~2 minecraft:chest{Items:[" + item + "]}");
 		context.waitTicks(3);
@@ -96,7 +96,7 @@ public class EggTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
-	private static void run(TestSingleplayerContext world, String command) {
+	static void run(TestSingleplayerContext world, String command) {
 		world.getServer().runCommand("execute as @p at @s run " + command);
 	}
 
@@ -104,12 +104,12 @@ public class EggTest implements FabricClientGameTest {
 	private static void expect(ClientGameTestContext context, String step, String label) {
 		String problem = context.computeOnClient(mc -> {
 			Component name = ((BossOverlayAccessor) mc.gui.hud.getBossOverlay()).lghud$events().values().iterator().next().getName();
-			Component shown = EggBar.decorate(name);
+			Component shown = TopBar.decorate(name);
 			if (label == null) return shown == name ? null : "barre modifiée : " + shown.getString();
 			String text = shown.getString();
 			if (text.split("\ue2f3" + label + "\ue2f1", -1).length != 5) return "temps absent : " + text.replaceAll("[^ -~]", "?");
 			if (mc.font.width(shown) != 0 || mc.font.width(name) != 0) return "largeur " + mc.font.width(name) + " puis " + mc.font.width(shown);
-			EggBar.Place place = EggBar.place();
+			TopBar.Place place = TopBar.places().getFirst();
 			if (place == null || place.x() < 0 || place.y() != 1 || place.width() != 12 || place.height() != 12) return "place " + place;
 			return null;
 		});

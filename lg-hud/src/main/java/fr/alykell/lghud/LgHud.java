@@ -40,12 +40,16 @@ public class LgHud implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			Boosters.tick(mc);
 			Egg.tick(mc);
+			Pets.tick(mc);
+			PackItems.tick(mc);
+			OptionsScreen.tick(mc);
 			Spy.tick(mc);
 		});
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (!overlay) {
 				Boosters.message(message.getString());
 				Egg.message(message.getString());
+				Pets.message(message.getString());
 			}
 			Spy.message(message, overlay);
 		});

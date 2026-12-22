@@ -24,7 +24,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Œuf de familier en train d'éclore dans l'inkubatar (un seul à la fois), affiché par EggBar.
+ * Œuf de familier en train d'éclore dans l'inkubatar (un seul à la fois), affiché par TopBar.
  * Départ : message du chat. Recalé par le menu de l'inkubatar (qui donne aussi l'objet) et par le texte flottant au-dessus du bloc.
  * Gardé dans lg-hud/oeuf-<joueur>.json.
  */

@@ -58,7 +58,7 @@ public final class Boosters {
 	}
 
 	public static List<ExtraEffect> active() {
-		if (ACTIVE.isEmpty() || !LgHud.onLostgard()) return List.of();
+		if (ACTIVE.isEmpty() || !Options.get().boosters || !LgHud.onLostgard()) return List.of();
 		long now = System.currentTimeMillis();
 		ACTIVE.values().removeIf(b -> b.end() <= now);
 		List<ExtraEffect> list = new ArrayList<>();

@@ -5,6 +5,7 @@
 	"client": [
 		"BossOverlayAccessor",
 		"BossOverlayMixin",
+		"ContainerScreenMixin",
 		"FontAccessor",
 		"HudAccessor",
 		"TabAccessor"
