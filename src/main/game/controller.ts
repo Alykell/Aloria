@@ -144,6 +144,9 @@ function joinArgs(gameVersion: string, join: JoinTarget): string[] {
   return quickPlay ? ['--quickPlayMultiplayer', `${join.host}:${join.port}`] : ['--server', join.host, '--port', String(join.port)]
 }
 
+/** Validité voulue du jeton au lancement (il dure 24 h) : renouvelé s'il a plus d'une heure */
+const FRESH_SESSION = 23 * 3_600_000
+
 /** `join` : serveur ou monde à ouvrir dès l'ouverture du jeu (page Serveurs, boutons Solo / Multijoueur de l'accueil) */
 export async function play(sender: WebContents, profileId: string, join?: JoinTarget): Promise<void> {
   if (launch) throw new Error(tm('err.alreadyLaunching', { profile: launch.profile }))
@@ -163,7 +166,7 @@ export async function play(sender: WebContents, profileId: string, join?: JoinTa
     await waitForBackup(profile.id)
     setStatus({ state: 'preparing', label: tm('status.version') })
     const player = active
-      ? await getValidSession(active)
+      ? await getValidSession(active, FRESH_SESSION)
       : { name: 'Player', uuid: '00000000000000000000000000000000', accessToken: '0', xuid: '0' }
 
     const gameVersion = await resolveVersionId(profile.versionId)
