@@ -6,7 +6,8 @@
 		"BossOverlayAccessor",
 		"BossOverlayMixin",
 		"ContainerScreenMixin",
-		"FontAccessor"
+		"FontAccessor",
+		"HudTitleAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

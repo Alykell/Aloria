@@ -38,10 +38,12 @@ public class LgHud implements ClientModInitializer {
 			// Aloria HUD d'avant cette fonction (launcher pas à jour) : le jeu démarre quand même, sans les boosters
 			LOGGER.error("Aloria HUD est trop ancien pour afficher les boosters : mettre à jour le launcher Aloria");
 		}
+		PetsPanel.register();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			Boosters.tick(mc);
 			Egg.tick(mc);
 			Pets.tick(mc);
+			Alerts.tick(mc);
 			PackItems.tick(mc);
 			OptionsScreen.tick(mc);
 		});

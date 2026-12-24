@@ -29,6 +29,7 @@ public final class OptionsScreen extends ContainerScreen {
 	private static final Component TITLE = Component.literal("\uf80a\uf809").append(Component.literal("\ue0ef").withStyle(ChatFormatting.WHITE));
 	private static final int BACK = 0;
 	private static final int CLOSE = 8;
+	private static final int SOUND = 23;
 	private static final String BUTTON = "LG-HUD";
 	/** Logo de Lostgard, comme dans /menu */
 	private static final String BUTTON_ICON = "iconlogo";
@@ -43,7 +44,12 @@ public final class OptionsScreen extends ContainerScreen {
 		new Choice(3, "Oeuf en éclosion", "l'oeuf de votre inkubatar en haut de votre écran", o -> o.egg, o -> o.egg = !o.egg),
 		new Choice(4, "Expéditions", "vos expéditions en haut de votre écran", o -> o.trips, o -> o.trips = !o.trips),
 		new Choice(5, "Niniche", "vos familiers au repos en haut de votre écran", o -> o.kennel, o -> o.kennel = !o.kennel),
-		new Choice(11, "Temps du dernier retour", null, o -> o.lastTrip, o -> o.lastTrip = !o.lastTrip)
+		new Choice(11, "Temps du dernier retour", null, o -> o.lastTrip, o -> o.lastTrip = !o.lastTrip),
+		new Choice(12, "Scoreboard des familiers", "vos familiers dans le scoreboard de Lostgard", o -> PetsPanel.shown(), o -> PetsPanel.toggle()),
+		new Choice(20, "Message : expéditions", "un gros message quand une expédition est rentrée", o -> o.tripAlert, o -> o.tripAlert = !o.tripAlert),
+		new Choice(21, "Message : niniche", "un gros message quand un familier est reposé", o -> o.kennelAlert, o -> o.kennelAlert = !o.kennelAlert),
+		new Choice(22, "Message : inkubatar", "un gros message quand votre oeuf est prêt à éclore", o -> o.eggAlert, o -> o.eggAlert = !o.eggAlert),
+		new Choice(SOUND, "Son des messages", null, o -> o.alertSound, o -> o.alertSound = !o.alertSound)
 	);
 
 	private final Screen parent;
@@ -88,7 +94,10 @@ public final class OptionsScreen extends ContainerScreen {
 			boolean on = choice.on().test(options);
 			List<Component> lore = new ArrayList<>();
 			lore.add(Component.empty());
-			if (choice.text() == null) {
+			if (choice.slot() == SOUND) {
+				lore.add(text(on ? "Un son accompagne les messages." : "Les messages s'affichent sans son."));
+				lore.add(text(on ? "Cliquez pour le couper." : "Cliquez pour l'activer."));
+			} else if (choice.text() == null) {
 				lore.add(text(on ? "Affiche le temps de la dernière expédition à rentrer." : "Affiche le temps de la prochaine expédition à rentrer."));
 				lore.add(text(on ? "Cliquez pour voir plutôt la prochaine." : "Cliquez pour voir plutôt la dernière."));
 			} else {

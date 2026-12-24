@@ -81,10 +81,14 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
   (nom de boss bar MythicHUD, 4 couches centrées par des espaces négatifs), objet dessiné à la place de l'icône ; test avec de fausses polices.
 - `Pets` (expéditions et niniche, `familiers-<uuid>.json`) : autres cases de `TopBar`, couleur = nombre restant (3 rouge, 2 orange, 1 jaune, fini vert).
   Le texte flottant des expéditions ne donne que le **premier** retour, celui de la niniche le dernier ; les départs viennent du chat.
+- `PetsPanel` : scoreboard des familiers (module d'Aloria HUD ajouté par `AloriaHud.addModule`), dessiné comme celui de Lostgard (logo = `\u5f3c`),
+  à la place de celui des quêtes seulement (texte « quête ») : un autre (événement) garde sa place et est noté dans le journal. Noms et zones des
+  expéditions : message de départ ; énergie et réveil de chaque familier : menu de la niniche ; confiture et poudre : menu de l'inkubatar.
+- `Alerts` : gros message (titre du jeu) quand c'est fini. Scoreboard, messages et son sont désactivés au départ.
 - `OptionsScreen` : bouton LG-HUD ajouté dans `/options` et son sous-menu (`Options`, `options.json`), rien n'est envoyé au serveur ;
   `PackItems` : textures du pack (boutons, logo, Griffor pour la niniche), numéros relevés ou objet vu en jeu.
 - `Spy` (`src/espion`, mod à part jamais livré : `./gradlew espionJar` → `build/espion`, à mettre à côté de LG-HUD ; `/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
-- Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg).
+- Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg, Panel).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
   Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2` (+ `ALORIA_TEST_LGHUD_CAPTURE=<dossier>`).
 
