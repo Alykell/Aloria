@@ -19,13 +19,29 @@ public final class Options {
 	public boolean kennel = true;
 	/** Temps de la dernière expédition à rentrer (sinon : de la prochaine) */
 	public boolean lastTrip = true;
-	/** Gros message à l'écran quand c'est fini (Alerts) : au choix du joueur, rien au départ */
-	public boolean tripAlert = false;
-	public boolean kennelAlert = false;
-	public boolean eggAlert = false;
-	public boolean alertSound = false;
-	/** Hauteur donnée au scoreboard des familiers (part de l'écran) ; une autre valeur dans Aloria HUD = déplacé par le joueur */
-	public float scoreboardY = -1;
+
+	/** Boosters (BoosterHud) : place du point d'ancrage en fraction de l'écran, et côté d'où l'affichage grandit (t/m/b puis l/c/r) */
+	public float boosterX;
+	public float boosterY;
+	public String boosterAnchor;
+	public float boosterScale;
+	public boolean boosterBackground;
+	public boolean boosterNunito;
+	public int boosterColor;
+
+	Options() {
+		resetBoosters();
+	}
+
+	void resetBoosters() {
+		boosterX = 0;
+		boosterY = 0.44f;
+		boosterAnchor = "tl";
+		boosterScale = 1;
+		boosterBackground = true;
+		boosterNunito = true;
+		boosterColor = 0;
+	}
 
 	public static Options get() {
 		if (current == null) {
@@ -35,6 +51,7 @@ public final class Options {
 				// Premier lancement, ou fichier abîmé : réglages d'origine
 			}
 			if (current == null) current = new Options();
+			if (current.boosterAnchor == null || current.boosterAnchor.length() != 2) current.resetBoosters();
 		}
 		return current;
 	}

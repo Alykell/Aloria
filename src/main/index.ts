@@ -816,8 +816,8 @@ app.whenReady().then(() => {
           }
           continue
         }
-        // « lghud:26.2 » : LG-HUD ajouté à la main est pris en charge (sans alerte ni doublon), mis avec Aloria HUD, et retiré
-        // sans lui ou dans une autre version. ALORIA_TEST_LGHUD_CAPTURE=<dossier> : captures de l'onglet « Mods par Aloria »
+        // « lghud:26.2 » : LG-HUD ajouté à la main est pris en charge (sans alerte ni doublon), mis avec ou sans Aloria HUD, et retiré
+        // dans une autre version. ALORIA_TEST_LGHUD_CAPTURE=<dossier> : captures de l'onglet « Mods par Aloria »
         if (loader === ('lghud' as string)) {
           const profile = createProfile({ name: 'Test LG-HUD', icon: '🧪', versionId, loader: 'fabric', loaderVersion: null, ramMb: null })
           try {
@@ -843,7 +843,7 @@ app.whenReady().then(() => {
             expect('caché des mods installés', !(await listInstalled(profile.id)).some((m) => /hud/.test(m.fileName)), (await listInstalled(profile.id)).map((m) => m.title))
             updateProfile(profile.id, { aloriaHud: false })
             files = await sync(versionId)
-            expect('sans Aloria HUD', files.length === 0 && (await checkMods(profile.id)) === null, files)
+            expect('sans Aloria HUD', files.join() === 'lg-hud.jar' && (await checkMods(profile.id)) === null, files)
             updateProfile(profile.id, { aloriaHud: true })
             files = await sync('1.21.8')
             expect('autre version', files.join() === 'aloria-hud.jar', files)

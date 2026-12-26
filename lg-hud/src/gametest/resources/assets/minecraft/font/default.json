@@ -1,5 +1,0 @@
-{
-	"providers": [
-		{"type": "bitmap", "file": "minecraft:font/lghud_logo.png", "height": 66, "ascent": 40, "chars": ["\u5f3c"]}
-	]
-}

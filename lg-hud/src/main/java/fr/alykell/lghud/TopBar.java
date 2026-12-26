@@ -68,6 +68,7 @@ public final class TopBar {
 	private static List<Place> places = List.of();
 	private static long builtAt;
 	private static boolean logged;
+	private static boolean failed;
 
 	private TopBar() {
 	}
@@ -89,6 +90,18 @@ public final class TopBar {
 
 	/** Nom de la barre de boss avec nos cases au bout, ou tel quel si ce n'est pas la barre de Lostgard ou qu'il n'y a rien à montrer */
 	public static Component decorate(Component name) {
+		if (failed) return name;
+		try {
+			return extend(name);
+		} catch (RuntimeException e) {
+			// Barre modifiée par le serveur ou par un autre client (Lunar…) : elle reste comme elle était, les boosters continuent
+			failed = true;
+			LgHud.LOGGER.error("Barre du haut : impossible d'y ajouter les cases", e);
+			return name;
+		}
+	}
+
+	private static Component extend(Component name) {
 		List<Cell> now = cells();
 		if (now.isEmpty()) return name;
 		StringBuilder key = new StringBuilder();

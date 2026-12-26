@@ -27,23 +27,17 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AloriaHud implements ClientModInitializer {
 	public static final String MOD_ID = "aloriahud";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Aloria HUD");
 
-	private static final List<HudModule> MODULES = new ArrayList<>(Modules.all());
+	private static final List<HudModule> MODULES = Modules.all();
 	private static HudConfig config;
 
 	public static List<HudModule> modules() {
 		return MODULES;
-	}
-
-	/** Pour les mods qui dépendent d'Aloria HUD (LG-HUD) : à appeler au démarrage, le module a sa carte et ses réglages comme les autres */
-	public static void addModule(HudModule module) {
-		MODULES.add(module);
 	}
 
 	public static HudConfig config() {

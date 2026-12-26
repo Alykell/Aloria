@@ -1,15 +1,14 @@
 {
-	"required": true,
+	"required": false,
 	"package": "fr.alykell.lghud.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"BossOverlayAccessor",
 		"BossOverlayMixin",
 		"ContainerScreenMixin",
-		"FontAccessor",
-		"HudTitleAccessor"
+		"FontAccessor"
 	],
 	"injectors": {
-		"defaultRequire": 1
+		"defaultRequire": 0
 	}
 }

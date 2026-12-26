@@ -1,7 +1,8 @@
 package fr.alykell.lghud;
 
-import fr.alykell.aloria.hud.module.EffectsModule;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -15,6 +16,8 @@ import java.util.Locale;
 
 public class LgHud implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("LG-HUD");
+
+	private static boolean openScreen;
 
 	/** Joueur sur Lostgard : LG-HUD ne fait rien ailleurs (sauf -Dlghud.partout=true, pour les tests) */
 	public static boolean onLostgard() {
@@ -32,20 +35,23 @@ public class LgHud implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		try {
-			EffectsModule.addSource(Boosters::active);
-		} catch (LinkageError e) {
-			// Aloria HUD d'avant cette fonction (launcher pas à jour) : le jeu démarre quand même, sans les boosters
-			LOGGER.error("Aloria HUD est trop ancien pour afficher les boosters : mettre à jour le launcher Aloria");
-		}
-		PetsPanel.register();
+		BoosterHud.register();
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
+			ClientCommands.literal("lghud").executes(command -> {
+				// Le chat se ferme après la commande : l'écran s'ouvre au tick suivant
+				openScreen = true;
+				return 1;
+			})));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			Boosters.tick(mc);
 			Egg.tick(mc);
 			Pets.tick(mc);
-			Alerts.tick(mc);
 			PackItems.tick(mc);
 			OptionsScreen.tick(mc);
+			if (openScreen && mc.player != null) {
+				openScreen = false;
+				mc.gui.setScreen(new BoosterScreen(null));
+			}
 		});
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (!overlay) {

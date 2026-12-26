@@ -9,8 +9,7 @@
 			"fr.alykell.lghud.test.SpyTest",
 			"fr.alykell.lghud.test.BoostersTest",
 			"fr.alykell.lghud.test.EggTest",
-			"fr.alykell.lghud.test.PetsTest",
-			"fr.alykell.lghud.test.PanelTest"
+			"fr.alykell.lghud.test.PetsTest"
 		]
 	},
 	"depends": {

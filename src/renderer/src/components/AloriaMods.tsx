@@ -28,14 +28,10 @@ export default function AloriaMods({ profile, profiles, onError }: Props) {
 
   const toggle = async (mod: AloriaMod) => {
     setBusy(true)
-    const on = !mod.enabled
-    // LG-HUD ne marche pas sans Aloria HUD : l'installer l'active aussi
-    await profiles.update(profile.id, mod.id === 'aloriaHud' ? { aloriaHud: on } : on ? { lgHud: true, aloriaHud: true } : { lgHud: false })
+    await profiles.update(profile.id, { [mod.id]: !mod.enabled })
     await refresh()
     setBusy(false)
   }
-
-  const hudOff = mods.some((m) => m.id === 'aloriaHud' && !m.enabled)
 
   return (
     <>
@@ -51,8 +47,6 @@ export default function AloriaMods({ profile, profiles, onError }: Props) {
               <p>{t(`aloriaMods.${mod.id}`)}</p>
               {!mod.available ? (
                 <small className="warning">{t('aloriaMods.missing', { versions: mod.gameVersions.join(', '), profile: describeProfile(profile) })}</small>
-              ) : mod.id === 'lgHud' && hudOff ? (
-                <small className={mod.enabled ? 'warning' : 'muted'}>{t(mod.enabled ? 'aloriaMods.needsHud' : 'aloriaMods.addsHud')}</small>
               ) : (
                 <div className="result__meta">
                   <span className="chip">{t('aloriaMods.auto')}</span>

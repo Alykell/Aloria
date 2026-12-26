@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import fr.alykell.aloria.hud.module.EffectsModule.ExtraEffect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
@@ -28,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Boosters de Lostgard (salade de feunuf, XP métier, loots…) dans le module Effets d'Aloria HUD, avec la texture de l'objet.
+ * Boosters de Lostgard (salade de feunuf, XP métier, loots…) affichés par BoosterHud avec la texture de l'objet.
  * Départ : message du chat après avoir mangé ou bu l'objet. Le menu /boosters, dès qu'il est ouvert, donne la liste exacte.
  * Le temps s'écoule aussi hors ligne : les heures de fin sont gardées dans lg-hud/boosters-<joueur>.json.
  */
@@ -45,6 +44,10 @@ public final class Boosters {
 	/** Le message suit de peu la fin de l'utilisation de l'objet */
 	private static final long USE_MS = 3_000;
 
+	/** Booster à afficher : objet, nom, bonus (« +33% », ou vide), secondes restantes */
+	public record Active(ItemStack icon, String name, String detail, int seconds) {
+	}
+
 	private record Booster(ItemStack icon, String name, String bonus, long end) {
 	}
 
@@ -57,12 +60,12 @@ public final class Boosters {
 	private Boosters() {
 	}
 
-	public static List<ExtraEffect> active() {
+	public static List<Active> active() {
 		if (ACTIVE.isEmpty() || !Options.get().boosters || !LgHud.onLostgard()) return List.of();
 		long now = System.currentTimeMillis();
 		ACTIVE.values().removeIf(b -> b.end() <= now);
-		List<ExtraEffect> list = new ArrayList<>();
-		for (Booster b : ACTIVE.values()) list.add(new ExtraEffect(b.icon(), b.name(), b.bonus(), (int) ((b.end() - now + 999) / 1000)));
+		List<Active> list = new ArrayList<>();
+		for (Booster b : ACTIVE.values()) list.add(new Active(b.icon(), b.name(), b.bonus(), (int) ((b.end() - now + 999) / 1000)));
 		return list;
 	}
 

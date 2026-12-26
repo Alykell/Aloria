@@ -3,7 +3,7 @@
 	"id": "lghud",
 	"version": "${version}",
 	"name": "LG-HUD",
-	"description": "Modules d'Aloria HUD pour le serveur Lostgard (play.lostgard.fr).",
+	"description": "Boosters, œuf, expéditions et niniche à l'écran sur le serveur Lostgard (play.lostgard.fr). Réglages : /lghud.",
 	"authors": [
 		"Alykell"
 	],
@@ -14,11 +14,10 @@
 		]
 	},
 	"depends": {
-		"fabricloader": ">=0.19.5",
+		"fabricloader": "*",
 		"minecraft": "~${minecraft}",
 		"java": ">=25",
-		"fabric-api": "*",
-		"aloriahud": "*"
+		"fabric-api": "*"
 	},
 	"mixins": [
 		"lghud.mixins.json"

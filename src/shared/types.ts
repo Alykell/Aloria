@@ -370,7 +370,7 @@ export interface ProfileInput {
   ramMb: number | null
   /** Mod Aloria HUD dans les profils Fabric (absent = activé) */
   aloriaHud?: boolean
-  /** LG-HUD, le mod d'Aloria pour le serveur Lostgard (absent = non) ; demande Aloria HUD */
+  /** LG-HUD, le mod d'Aloria pour le serveur Lostgard (absent = non), avec ou sans Aloria HUD */
   lgHud?: boolean
   /** Liste de serveurs commune à tous les profils (absent = oui) */
   shareServers?: boolean

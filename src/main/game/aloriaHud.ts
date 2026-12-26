@@ -77,9 +77,13 @@ export async function syncAloriaHud(profile: Profile, gameVersion: string, gameD
 
   // Le mod 1.8.9 (Legacy Fabric ou Forge) n'a pas besoin de Fabric API
   if (forge || isLegacyFabric(gameVersion)) return null
-  const installed = await listInstalled(profile.id)
-  if (!installed.some((i) => i.projectId === FABRIC_API || i.modrinthId === FABRIC_API)) await installContent(profile.id, FABRIC_API, 'mod')
+  await ensureFabricApi(profile.id)
   return null
+}
+
+async function ensureFabricApi(profileId: string): Promise<void> {
+  const installed = await listInstalled(profileId)
+  if (!installed.some((i) => i.projectId === FABRIC_API || i.modrinthId === FABRIC_API)) await installContent(profileId, FABRIC_API, 'mod')
 }
 
 /**
@@ -98,15 +102,17 @@ export async function adoptLgHud(profileId: string): Promise<void> {
   updateProfile(profileId, { lgHud: true })
 }
 
-/** Met LG-HUD dans le profil ou l'en retire. Sans Aloria HUD, dont il dépend, il n'est pas chargé : le jeu refuserait de démarrer. */
+/** Met LG-HUD (et Fabric API, dont il a besoin) dans le profil ou l'en retire ; il marche avec ou sans Aloria HUD */
 export async function syncLgHud(profileId: string, gameVersion: string, gameDir: string): Promise<void> {
   await adoptLgHud(profileId)
   const profile = getProfile(profileId)
   const target = join(gameDir, 'mods', LG_JAR_NAME)
-  const wanted = profile.lgHud === true && lgHudAvailable(profile.loader, gameVersion) && existsSync(join(gameDir, 'mods', JAR_NAME))
+  const wanted = profile.lgHud === true && lgHudAvailable(profile.loader, gameVersion)
   const jar = wanted ? await findJar('lg-hud-', gameVersion, false) : null
-  if (jar) await copyFile(jar, target)
-  else await rm(target, { force: true })
+  if (!jar) return rm(target, { force: true })
+  await mkdir(join(gameDir, 'mods'), { recursive: true })
+  await copyFile(jar, target)
+  await ensureFabricApi(profile.id)
 }
 
 /** Les mods d'Aloria pour ce profil (onglet « Mods par Aloria » de la Bibliothèque) */

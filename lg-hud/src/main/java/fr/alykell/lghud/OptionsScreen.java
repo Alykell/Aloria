@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 
 import java.util.ArrayList;
@@ -29,7 +30,7 @@ public final class OptionsScreen extends ContainerScreen {
 	private static final Component TITLE = Component.literal("\uf80a\uf809").append(Component.literal("\ue0ef").withStyle(ChatFormatting.WHITE));
 	private static final int BACK = 0;
 	private static final int CLOSE = 8;
-	private static final int SOUND = 23;
+	private static final int PLACE = 20;
 	private static final String BUTTON = "LG-HUD";
 	/** Logo de Lostgard, comme dans /menu */
 	private static final String BUTTON_ICON = "iconlogo";
@@ -40,16 +41,11 @@ public final class OptionsScreen extends ContainerScreen {
 	}
 
 	private static final List<Choice> CHOICES = List.of(
-		new Choice(2, "Boosters", "vos boosters dans le module Effets d'Aloria HUD", o -> o.boosters, o -> o.boosters = !o.boosters),
+		new Choice(2, "Boosters", "vos boosters sur votre écran", o -> o.boosters, o -> o.boosters = !o.boosters),
 		new Choice(3, "Oeuf en éclosion", "l'oeuf de votre inkubatar en haut de votre écran", o -> o.egg, o -> o.egg = !o.egg),
 		new Choice(4, "Expéditions", "vos expéditions en haut de votre écran", o -> o.trips, o -> o.trips = !o.trips),
 		new Choice(5, "Niniche", "vos familiers au repos en haut de votre écran", o -> o.kennel, o -> o.kennel = !o.kennel),
-		new Choice(11, "Temps du dernier retour", null, o -> o.lastTrip, o -> o.lastTrip = !o.lastTrip),
-		new Choice(12, "Scoreboard des familiers", "vos familiers dans le scoreboard de Lostgard", o -> PetsPanel.shown(), o -> PetsPanel.toggle()),
-		new Choice(20, "Message : expéditions", "un gros message quand une expédition est rentrée", o -> o.tripAlert, o -> o.tripAlert = !o.tripAlert),
-		new Choice(21, "Message : niniche", "un gros message quand un familier est reposé", o -> o.kennelAlert, o -> o.kennelAlert = !o.kennelAlert),
-		new Choice(22, "Message : inkubatar", "un gros message quand votre oeuf est prêt à éclore", o -> o.eggAlert, o -> o.eggAlert = !o.eggAlert),
-		new Choice(SOUND, "Son des messages", null, o -> o.alertSound, o -> o.alertSound = !o.alertSound)
+		new Choice(11, "Temps du dernier retour", null, o -> o.lastTrip, o -> o.lastTrip = !o.lastTrip)
 	);
 
 	private final Screen parent;
@@ -90,14 +86,13 @@ public final class OptionsScreen extends ContainerScreen {
 		Options options = Options.get();
 		container.setItem(BACK, named(PackItems.button("left_back"), Component.literal("Retourner au précédent menu").withStyle(s -> s.withColor(0xFF8C00)), List.of()));
 		container.setItem(CLOSE, named(PackItems.button("red_cross"), Component.literal("Fermer le menu").withStyle(s -> s.withColor(0xFF0011)), List.of()));
+		container.setItem(PLACE, named(new ItemStack(Items.PAINTING), Component.literal("Placer les boosters").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
+			List.of(Component.empty(), text("Déplacez-les, changez leur taille et leur style."), text("Aussi avec la commande /lghud."))));
 		for (Choice choice : CHOICES) {
 			boolean on = choice.on().test(options);
 			List<Component> lore = new ArrayList<>();
 			lore.add(Component.empty());
-			if (choice.slot() == SOUND) {
-				lore.add(text(on ? "Un son accompagne les messages." : "Les messages s'affichent sans son."));
-				lore.add(text(on ? "Cliquez pour le couper." : "Cliquez pour l'activer."));
-			} else if (choice.text() == null) {
+			if (choice.text() == null) {
 				lore.add(text(on ? "Affiche le temps de la dernière expédition à rentrer." : "Affiche le temps de la prochaine expédition à rentrer."));
 				lore.add(text(on ? "Cliquez pour voir plutôt la prochaine." : "Cliquez pour voir plutôt la dernière."));
 			} else {
@@ -128,6 +123,8 @@ public final class OptionsScreen extends ContainerScreen {
 			minecraft.gui.setScreen(parent);
 		} else if (slot.index == CLOSE) {
 			onClose();
+		} else if (slot.index == PLACE) {
+			minecraft.gui.setScreen(new BoosterScreen(this));
 		} else {
 			for (Choice choice : CHOICES) {
 				if (choice.slot() != slot.index) continue;

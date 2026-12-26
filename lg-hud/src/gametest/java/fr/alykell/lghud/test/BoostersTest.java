@@ -1,7 +1,10 @@
 package fr.alykell.lghud.test;
 
-import fr.alykell.aloria.hud.AloriaHud;
+import fr.alykell.lghud.BoosterHud;
+import fr.alykell.lghud.BoosterScreen;
 import fr.alykell.lghud.Boosters;
+import fr.alykell.lghud.Options;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -21,8 +24,6 @@ public class BoostersTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			context.runOnClient(mc -> AloriaHud.modules().stream().filter(m -> m.id().equals("effects"))
-				.forEach(m -> AloriaHud.config().get(m).enabled = true));
 			run(world, "effect give @s minecraft:speed 100000 1");
 			run(world, "give @s minecraft:paper[" + SALAD + ",minecraft:food={nutrition:4,saturation:2.0,can_always_eat:true},minecraft:consumable={consume_seconds:1.0}] 8");
 			context.waitTicks(10);
@@ -50,6 +51,7 @@ public class BoostersTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.player.closeContainer());
 			context.waitTicks(10);
 			context.takeScreenshot("boosters");
+			place(context);
 
 			// Jeu relancé : tout revient, avec le temps qui a continué
 			context.runOnClient(mc -> Boosters.restart());
@@ -67,6 +69,59 @@ public class BoostersTest implements FabricClientGameTest {
 			expect(context, "tout fini");
 			System.out.println("[lghud-test] boosters OK");
 		}
+	}
+
+	/** /lghud, glisser en bas à droite, molette, boutons (vraie souris) ; le réglage est relu du fichier */
+	private static void place(ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.player.connection.sendCommand("lghud"));
+		context.waitTicks(3);
+		check(context, "/lghud", mc -> mc.gui.screen() instanceof BoosterScreen);
+		context.takeScreenshot("boosters-placement");
+		var before = context.computeOnClient(BoostersTest::bounds);
+		move(context, before.x() + 10, before.y() + 10);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+		int[] screen = context.computeOnClient(mc -> new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()});
+		move(context, screen[0] - 20, 30);
+		context.waitTick();
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+		var after = context.computeOnClient(BoostersTest::bounds);
+		if (after.x() + after.width() != screen[0] - 3 || Math.abs(after.y() - 20) > 1 || !Options.get().boosterAnchor.equals("tr")) throw new AssertionError("Glissé : " + before + " → " + after);
+		move(context, after.x() + 10, after.y() + 10);
+		context.getInput().scroll(1);
+		context.waitTick();
+		check(context, "molette", mc -> Options.get().boosterScale == 1.1f && bounds(mc).x() + bounds(mc).width() == screen[0] - 3);
+		context.clickScreenButton("Fond : oui");
+		context.waitTick();
+		check(context, "fond", mc -> !Options.get().boosterBackground);
+		context.clickScreenButton("Police : Aloria");
+		context.clickScreenButton("Couleur");
+		context.waitTick();
+		context.takeScreenshot("boosters-places");
+		context.clickScreenButton("Terminé");
+		context.waitTicks(2);
+		check(context, "fermé et enregistré", mc -> {
+			try {
+				return mc.gui.screen() == null && java.nio.file.Files.readString(fr.alykell.lghud.LgHud.folder().resolve("options.json")).contains("\"boosterAnchor\": \"tr\"");
+			} catch (java.io.IOException e) {
+				return false;
+			}
+		});
+	}
+
+	private static BoosterHud.Bounds bounds(net.minecraft.client.Minecraft mc) {
+		return BoosterHud.bounds(Boosters.active(), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+	}
+
+	private static void move(ClientGameTestContext context, int x, int y) {
+		int scale = context.computeOnClient(mc -> (int) mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(x * scale, y * scale);
+		context.waitTick();
+	}
+
+	private static void check(ClientGameTestContext context, String step, java.util.function.Predicate<net.minecraft.client.Minecraft> ok) {
+		if (!context.computeOnClient(ok::test)) throw new AssertionError("Étape « " + step + " »");
 	}
 
 	private static String item(int slot, String id, String components, String left) {
