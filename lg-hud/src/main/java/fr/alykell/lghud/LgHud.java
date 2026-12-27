@@ -35,13 +35,16 @@ public class LgHud implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BoosterHud.register();
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
-			ClientCommands.literal("lghud").executes(command -> {
-				// Le chat se ferme après la commande : l'écran s'ouvre au tick suivant
-				openScreen = true;
-				return 1;
-			})));
+		AloriaLink.connect();
+		if (!AloriaLink.active()) {
+			BoosterHud.register();
+			ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(
+				ClientCommands.literal("lghud").executes(command -> {
+					// Le chat se ferme après la commande : l'écran s'ouvre au tick suivant
+					openScreen = true;
+					return 1;
+				})));
+		}
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			Boosters.tick(mc);
 			Egg.tick(mc);

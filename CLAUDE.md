@@ -70,12 +70,13 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
 - Auto-test : profil `selftest189forge` (OptiFine M5 dans ses mods, pour vérifier la compatibilité) ; `selftest1122forge` = Forge seul.
 
 ## LG-HUD (`lg-hud/`, serveur Lostgard)
-- Mod à part, 26.2 seulement, **sans Aloria HUD** (Fabric API suffit : marche aussi avec Lunar ou un autre launcher) ; actif sur `*.lostgard.fr`.
+- Mod à part, 26.2 seulement, Aloria HUD **facultatif** (Fabric API suffit : marche aussi avec Lunar ou un autre launcher) ; actif sur `*.lostgard.fr`.
   Mixins facultatifs (`required: false`) : si un autre client a changé la barre du haut, les boosters continuent.
   Construit par la CI (`assemble`) et livré dans `resources/mods` comme Aloria HUD. Onglet « Mods par Aloria » de la Bibliothèque
   (`AloriaMods.tsx`, `aloriaMods()` de `src/main/game/aloriaHud.ts`), réglage `Profile.lgHud`, recopié en `lg-hud.jar` à chaque lancement,
   avec ou sans Aloria HUD. Un `lg-hud-*.jar` mis à la main est retiré et pris en charge (`adoptLgHud`) : pour essayer une version non
   publiée avec le launcher installé, remplacer le jar de `Programs/Aloria/resources/mods`. Nouvelle version de Minecraft : `LG_HUD_MC_VERSIONS`.
+- `AloriaLink` : avec Aloria HUD, boosters dans son module Effets (`EffectsModule.addSource`) ; sans lui, `BoosterHud`. Construire `mod` en 26.2 avant.
 - `BoosterHud` (dessin façon module Effets) et `BoosterScreen` (place, taille, style : `/lghud` ou `/options`), réglages dans `Options`.
 - `Boosters` : boosters de `/boosters`, par identifiant ItemsAdder ; départ par le
   message du chat, recalage par le menu, heures de fin dans `<profil>/lg-hud/boosters-<uuid>.json` (le temps s'écoule hors ligne).
@@ -87,7 +88,7 @@ toujours via `gameDirOf(id)` ; profils de test : `instances/<id>`. En développe
 - `OptionsScreen` : bouton LG-HUD ajouté dans `/options` et son sous-menu (`Options`, `options.json`), rien n'est envoyé au serveur ;
   `PackItems` : textures du pack (boutons, logo, Griffor pour la niniche), numéros relevés ou objet vu en jeu.
 - `Spy` (`src/espion`, mod à part jamais livré : `./gradlew espionJar` → `build/espion`, à mettre à côté de LG-HUD ; `/lgespion`, éteint par défaut) : note ce que le serveur envoie dans `<profil>/lg-hud/espion-<date>.txt` (tout le chat : privé).
-- Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg).
+- Un seul test : `LGHUD_TEST=Pets` (Spy, Boosters, Egg) ; `LGHUD_ALORIA=1` : avec Aloria HUD (vérifier les boosters dans les deux cas).
 - Test : `./gradlew runClientGameTest --offline` dans `lg-hud` (~1 min 15, vrai jeu ; captures dans `build/run/clientGameTest/screenshots`).
   Côté launcher : `ALORIA_ROOT=<test> ALORIA_TEST_MODCHECK=lghud:26.2` (+ `ALORIA_TEST_LGHUD_CAPTURE=<dossier>`).
 

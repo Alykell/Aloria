@@ -45,6 +45,11 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api}"
+	// Facultatif en jeu ; LGHUD_ALORIA=1 : tests avec Aloria HUD, sinon sans
+	def aloriaHud = files("../mod/build/libs/aloria-hud-${project.aloria_hud}.jar")
+	compileOnly aloriaHud
+	gametestCompileOnly aloriaHud
+	if (providers.environmentVariable('LGHUD_ALORIA').isPresent()) gametestRuntimeOnly aloriaHud
 }
 
 processResources {

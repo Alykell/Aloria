@@ -19,6 +19,9 @@
 		"java": ">=25",
 		"fabric-api": "*"
 	},
+	"suggests": {
+		"aloriahud": "*"
+	},
 	"mixins": [
 		"lghud.mixins.json"
 	]

@@ -1,5 +1,6 @@
 package fr.alykell.lghud.test;
 
+import fr.alykell.lghud.AloriaLink;
 import fr.alykell.lghud.BoosterHud;
 import fr.alykell.lghud.BoosterScreen;
 import fr.alykell.lghud.Boosters;
@@ -24,6 +25,9 @@ public class BoostersTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			boolean aloria = System.getenv("LGHUD_ALORIA") != null;
+			check(context, "Aloria HUD", mc -> AloriaLink.active() == aloria);
+			if (aloria) context.runOnClient(mc -> Aloria.showEffects());
 			run(world, "effect give @s minecraft:speed 100000 1");
 			run(world, "give @s minecraft:paper[" + SALAD + ",minecraft:food={nutrition:4,saturation:2.0,can_always_eat:true},minecraft:consumable={consume_seconds:1.0}] 8");
 			context.waitTicks(10);
@@ -51,7 +55,7 @@ public class BoostersTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.player.closeContainer());
 			context.waitTicks(10);
 			context.takeScreenshot("boosters");
-			place(context);
+			if (!aloria) place(context);
 
 			// Jeu relancé : tout revient, avec le temps qui a continué
 			context.runOnClient(mc -> Boosters.restart());
@@ -67,7 +71,7 @@ public class BoostersTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.player.closeContainer());
 			context.waitTicks(80);
 			expect(context, "tout fini");
-			System.out.println("[lghud-test] boosters OK");
+			System.out.println("[lghud-test] boosters OK" + (aloria ? " (avec Aloria HUD)" : ""));
 		}
 	}
 
@@ -108,6 +112,14 @@ public class BoostersTest implements FabricClientGameTest {
 				return false;
 			}
 		});
+	}
+
+	/** À part : chargée seulement avec Aloria HUD */
+	private static final class Aloria {
+		static void showEffects() {
+			var hud = fr.alykell.aloria.hud.AloriaHud.config();
+			fr.alykell.aloria.hud.AloriaHud.modules().stream().filter(m -> m.id().equals("effects")).forEach(m -> hud.get(m).enabled = true);
+		}
 	}
 
 	private static BoosterHud.Bounds bounds(net.minecraft.client.Minecraft mc) {

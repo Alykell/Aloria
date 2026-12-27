@@ -41,7 +41,7 @@ public final class OptionsScreen extends ContainerScreen {
 	}
 
 	private static final List<Choice> CHOICES = List.of(
-		new Choice(2, "Boosters", "vos boosters sur votre écran", o -> o.boosters, o -> o.boosters = !o.boosters),
+		new Choice(2, "Boosters", AloriaLink.active() ? "vos boosters dans le module Effets d'Aloria HUD" : "vos boosters sur votre écran", o -> o.boosters, o -> o.boosters = !o.boosters),
 		new Choice(3, "Oeuf en éclosion", "l'oeuf de votre inkubatar en haut de votre écran", o -> o.egg, o -> o.egg = !o.egg),
 		new Choice(4, "Expéditions", "vos expéditions en haut de votre écran", o -> o.trips, o -> o.trips = !o.trips),
 		new Choice(5, "Niniche", "vos familiers au repos en haut de votre écran", o -> o.kennel, o -> o.kennel = !o.kennel),
@@ -86,7 +86,7 @@ public final class OptionsScreen extends ContainerScreen {
 		Options options = Options.get();
 		container.setItem(BACK, named(PackItems.button("left_back"), Component.literal("Retourner au précédent menu").withStyle(s -> s.withColor(0xFF8C00)), List.of()));
 		container.setItem(CLOSE, named(PackItems.button("red_cross"), Component.literal("Fermer le menu").withStyle(s -> s.withColor(0xFF0011)), List.of()));
-		container.setItem(PLACE, named(new ItemStack(Items.PAINTING), Component.literal("Placer les boosters").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
+		if (!AloriaLink.active()) container.setItem(PLACE, named(new ItemStack(Items.PAINTING), Component.literal("Placer les boosters").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD),
 			List.of(Component.empty(), text("Déplacez-les, changez leur taille et leur style."), text("Aussi avec la commande /lghud."))));
 		for (Choice choice : CHOICES) {
 			boolean on = choice.on().test(options);
@@ -123,7 +123,7 @@ public final class OptionsScreen extends ContainerScreen {
 			minecraft.gui.setScreen(parent);
 		} else if (slot.index == CLOSE) {
 			onClose();
-		} else if (slot.index == PLACE) {
+		} else if (slot.index == PLACE && slot.hasItem()) {
 			minecraft.gui.setScreen(new BoosterScreen(this));
 		} else {
 			for (Choice choice : CHOICES) {
